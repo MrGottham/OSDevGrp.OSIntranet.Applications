@@ -32,7 +32,6 @@ public class ExecuteAsyncTests : AccountingPageFeatureTestBase
 
     private Mock<IPermissionChecker>? _permissionCheckerMock;
     private Mock<IAccountingGateway>? _accountingGatewayMock;
-    private Mock<ICommonGateway>? _commonGatewayMock;
     private Mock<IStaticTextProvider>? _staticTextProviderMock;
     private Mock<IAccountingTextsBuilder>? _accountingTextsBuilderMock;
     private Mock<IAccountingRuleSetBuilder>? _accountingRuleSetBuilderMock;
@@ -46,7 +45,6 @@ public class ExecuteAsyncTests : AccountingPageFeatureTestBase
     {
         _permissionCheckerMock = new Mock<IPermissionChecker>();
         _accountingGatewayMock = new Mock<IAccountingGateway>();
-        _commonGatewayMock = new Mock<ICommonGateway>();
         _staticTextProviderMock = new Mock<IStaticTextProvider>();
         _accountingTextsBuilderMock = new Mock<IAccountingTextsBuilder>();
         _accountingRuleSetBuilderMock = new Mock<IAccountingRuleSetBuilder>();
@@ -285,59 +283,29 @@ public class ExecuteAsyncTests : AccountingPageFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task ExecuteAsync_WhenCalled_AssertUserWasCalledTwiceOnSecurityContextFromAccountingRequest(bool hasCommonDataAccess)
+    public async Task ExecuteAsync_WhenCalled_AssertUserWasCalledOnSecurityContextFromAccountingRequest()
     {
-        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut(hasCommonDataAccess: hasCommonDataAccess);
+        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut();
 
         Mock<ISecurityContext> securityContextMock = _fixture!.CreateSecurityContextMock();
         AccountingRequest accountingRequest = CreateAccountingRequest(_fixture!, securityContext: securityContextMock.Object);
         await sut.ExecuteAsync(accountingRequest);
 
-        securityContextMock.Verify(m => m.User, Times.Exactly(2));
+        securityContextMock.Verify(m => m.User, Times.Once);
     }
 
     [Test]
     [Category("UnitTest")]
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task ExecuteAsync_WhenCalled_AssertHasCommonDataAccessWasCalledOnPermissionCheckerWithUserFromSecurityContextInAccountingRequest(bool hasCommonDataAccess)
+    public async Task ExecuteAsync_WhenCalled_AssertGetLetterHeadsAsyncWasCalledOnAccountingGatewayWithGivenCancellationToken()
     {
-        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut(hasCommonDataAccess: hasCommonDataAccess);
-
-        ClaimsPrincipal user = _fixture!.CreateAuthenticatedClaimsPrincipal();
-        ISecurityContext securityContext = _fixture!.CreateSecurityContext(user: user);
-        AccountingRequest accountingRequest = CreateAccountingRequest(_fixture!, securityContext: securityContext);
-        await sut.ExecuteAsync(accountingRequest);
-
-        _permissionCheckerMock!.Verify(m => m.HasCommonDataAccess(It.Is<ClaimsPrincipal>(value => value == user)), Times.Once);
-    }
-
-    [Test]
-    [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenUserHasCommonDataAccess_AssertGetLetterHeadsAsyncWasCalledOnCommonGatewayWithGivenCancellationToken()
-    {
-        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut(hasCommonDataAccess: true);
+        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut();
 
         AccountingRequest accountingRequest = CreateAccountingRequest(_fixture!);
         using CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
         CancellationToken cancellationToken = cancellationTokenSource.Token;
         await sut.ExecuteAsync(accountingRequest, cancellationToken);
 
-        _commonGatewayMock!.Verify(m => m.GetLetterHeadsAsync(It.Is<CancellationToken>(value => value == cancellationToken)), Times.Once);
-    }
-
-    [Test]
-    [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenUserDoesNotHaveCommonDataAccess_AssertGetLetterHeadsAsyncWasNotCalledOnCommonGateway()
-    {
-        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut(hasCommonDataAccess: false);
-
-        AccountingRequest accountingRequest = CreateAccountingRequest(_fixture!);
-        await sut.ExecuteAsync(accountingRequest);
-
-        _commonGatewayMock!.Verify(m => m.GetLetterHeadsAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _accountingGatewayMock!.Verify(m => m.GetLetterHeadsAsync(It.Is<CancellationToken>(value => value == cancellationToken)), Times.Once);
     }
 
     [Test]
@@ -418,34 +386,15 @@ public class ExecuteAsyncTests : AccountingPageFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenUserHasCommonDataAccess_ReturnsAccountingResponseWhereLetterHeadsContainsLetterHeadsResovledByCommonGateway()
+    public async Task ExecuteAsync_WhenCalled_ReturnsAccountingResponseWhereLetterHeadsContainsLetterHeadsResovledByAccountingGateway()
     {
         LetterHeadModel[] letterHeadModels = _fixture!.CreateLetterHeadModels(_random!);
-        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut(hasCommonDataAccess: true, letterHeadModels: letterHeadModels);
+        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut(letterHeadModels: letterHeadModels);
 
         AccountingRequest accountingRequest = CreateAccountingRequest(_fixture!);
         AccountingResponse result = await sut.ExecuteAsync(accountingRequest);
 
         Assert.That(letterHeadModels.All(letterHeadModel => result.LetterHeads.Any(m => m.Number == letterHeadModel.Number && m.Name == letterHeadModel.Name)), Is.True);
-    }
-
-    [Test]
-    [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenUserDoesNotHaveCommonDataAccess_ReturnsAccountingResponseWhereLetterHeadsOnlyContainsLetterHeadFromAccountingModelResolvedByAccountingGateway()
-    {
-        LetterHeadIdentificationModel letterHeadIdentificationModel = _fixture!.CreateLetterHeadIdentificationModel(_random!);
-        AccountingModel accountingModel = _fixture!.CreateAccountingModel(_random!, letterHeadIdentificationModel: letterHeadIdentificationModel);
-        IQueryFeature<AccountingRequest, AccountingResponse> sut = CreateSut(hasCommonDataAccess: false, accountingModel: accountingModel);
-
-        AccountingRequest accountingRequest = CreateAccountingRequest(_fixture!);
-        AccountingResponse result = await sut.ExecuteAsync(accountingRequest);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.LetterHeads.Count, Is.EqualTo(1));
-            Assert.That(result.LetterHeads.ElementAt(0).Number, Is.EqualTo(letterHeadIdentificationModel.Number));
-            Assert.That(result.LetterHeads.ElementAt(0).Name, Is.EqualTo(letterHeadIdentificationModel.Name));
-        });
     }
 
     [Test]
@@ -527,9 +476,9 @@ public class ExecuteAsyncTests : AccountingPageFeatureTestBase
         Assert.That(result.ValidationRuleSet, Is.EqualTo(validationRuleSet));
     }
 
-    private IQueryFeature<AccountingRequest, AccountingResponse> CreateSut(AccountingModel? accountingModel = null, IEnumerable<PostingLineModel>? postingLineModels = null, ApplyPostingJournalModel? postingJournalModel = null, IAccountingTexts? accountingTexts = null, bool hasCommonDataAccess = true, bool? isAccountingModifier = null, IEnumerable<LetterHeadModel>? letterHeadModels = null, IReadOnlyCollection<IValidationRule>? validationRuleSet = null)
+    private IQueryFeature<AccountingRequest, AccountingResponse> CreateSut(AccountingModel? accountingModel = null, IEnumerable<PostingLineModel>? postingLineModels = null, ApplyPostingJournalModel? postingJournalModel = null, IAccountingTexts? accountingTexts = null, bool? isAccountingModifier = null, IEnumerable<LetterHeadModel>? letterHeadModels = null, IReadOnlyCollection<IValidationRule>? validationRuleSet = null)
     {
-        _permissionCheckerMock!.Setup(_fixture!, hasCommonDataAccess: hasCommonDataAccess, isAccountingModifier: isAccountingModifier);
+        _permissionCheckerMock!.Setup(_fixture!, isAccountingModifier: isAccountingModifier);
         _staticTextProviderMock!.Setup(_fixture!);
         _accountingTextsBuilderMock!.Setup(accountingTexts: accountingTexts);
         _accountingRuleSetBuilderMock!.Setup(_fixture!, validationRuleSet: validationRuleSet);
@@ -540,10 +489,10 @@ public class ExecuteAsyncTests : AccountingPageFeatureTestBase
             .Returns(Task.FromResult(postingLineModels ?? _fixture!.CreatePostingLineModels(_random!)));
         _accountingGatewayMock!.Setup(m => m.GetPostingJournalAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .Returns((int accountingNumber, CancellationToken _) => Task.FromResult(postingJournalModel ?? _fixture!.CreateApplyPostingJournalModel(_random!, accountingNumber: accountingNumber, applyPostingLines: [])));
-        _commonGatewayMock!.Setup(m => m.GetLetterHeadsAsync(It.IsAny<CancellationToken>()))
+        _accountingGatewayMock!.Setup(m => m.GetLetterHeadsAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.FromResult(letterHeadModels ?? _fixture!.CreateLetterHeadModels(_random!)));
 
-        return new DomainServices.Features.Queries.Accounting.Accounting.AccountingFeature(_permissionCheckerMock!.Object, _accountingGatewayMock!.Object, _commonGatewayMock!.Object, _staticTextProviderMock!.Object, _accountingTextsBuilderMock!.Object, _accountingRuleSetBuilderMock!.Object);
+        return new DomainServices.Features.Queries.Accounting.Accounting.AccountingFeature(_permissionCheckerMock!.Object, _accountingGatewayMock!.Object, _staticTextProviderMock!.Object, _accountingTextsBuilderMock!.Object, _accountingRuleSetBuilderMock!.Object);
     }
 
     private static AccountingRequest CreateAccountingRequest(Fixture fixture, int? accountingNumber = null, DateTimeOffset? statusDate = null, int? numberOfPostingLines = null, ISecurityContext? securityContext = null)

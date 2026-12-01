@@ -213,5 +213,21 @@ internal class AccountingGateway : ServiceGatewayBase, IAccountingGateway
         }
     }
 
+    public async Task<IEnumerable<LetterHeadModel>> GetLetterHeadsAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await WebApiClient.LetterheadsAsync(ApiVersions.Version1_0, cancellationToken);
+        }
+        catch (WebApiClientException<ErrorModel> ex)
+        {
+            throw ex.ToServiceGatewayException();
+        }
+        catch (WebApiClientException ex)
+        {
+            throw ex.ToServiceGatewayException();
+        }
+    }
+
     #endregion
 }

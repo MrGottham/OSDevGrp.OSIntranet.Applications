@@ -27,4 +27,6 @@ public interface IAccountingGateway : IServiceGateway
     Task<IEnumerable<BudgetAccountGroupModel>> GetBudgetAccountGroupsAsync(CancellationToken cancellationToken = default);
 
     Task<IEnumerable<PaymentTermModel>> GetPaymentTermsAsync(CancellationToken cancellationToken = default);
+
+    Task<IEnumerable<LetterHeadModel>> GetLetterHeadsAsync(CancellationToken cancellationToken = default);
 }
