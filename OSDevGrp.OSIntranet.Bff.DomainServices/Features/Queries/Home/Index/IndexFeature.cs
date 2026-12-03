@@ -34,7 +34,7 @@ internal class IndexFeature : PageFeatureBase<IndexRequest, IndexResponse, Claim
         ClaimsPrincipal user = request.SecurityContext.User;
 
         IUserInfoModel? userInfo = null;
-        Task getUserInfoTask = _userInfoProvider.GetUserInfoAsync(user, cancellationToken).ContinueWith(task => userInfo = task.Result, cancellationToken);
+        Task getUserInfoTask = _userInfoProvider.GetUserInfoAsync(request.SecurityContext, cancellationToken).ContinueWith(task => userInfo = task.Result, cancellationToken);
 
         IReadOnlyDictionary<StaticTextKey, string> staticTexts = new Dictionary<StaticTextKey, string>();
         Task getStaticTextsTask = GetStaticTextsAsync(request, user, cancellationToken).ContinueWith(task => staticTexts = task.Result, cancellationToken);

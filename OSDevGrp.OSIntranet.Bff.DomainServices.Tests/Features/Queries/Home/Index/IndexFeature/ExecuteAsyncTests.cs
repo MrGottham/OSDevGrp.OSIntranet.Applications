@@ -85,7 +85,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
         IndexResponse result = await sut.ExecuteAsync(indexRequest);
 
         _userInfoProviderMock!.Verify(m => m.GetUserInfoAsync(
-                It.Is<ClaimsPrincipal>(value => value == user),
+                It.Is<ISecurityContext>(value => value == securityContext),
                 It.IsAny<CancellationToken>()), 
             Times.Once);
     }
@@ -105,7 +105,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
         IndexResponse result = await sut.ExecuteAsync(indexRequest, cancellationToken);
 
         _userInfoProviderMock!.Verify(m => m.GetUserInfoAsync(
-                It.IsAny<ClaimsPrincipal>(),
+                It.IsAny<ISecurityContext>(),
                 It.Is<CancellationToken>(value => value == cancellationToken)), 
             Times.Once);
     }

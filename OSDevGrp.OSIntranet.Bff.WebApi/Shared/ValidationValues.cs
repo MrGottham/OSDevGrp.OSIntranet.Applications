@@ -32,6 +32,8 @@ internal static class ValidationValues
     internal const int NameIdentifierMinLength = 1;
     internal const int NameMinLength = 1;
     internal const int MailAddressMinLength = 1;
+    internal const int CountryCodeMinLength = 1;
+    internal const string CountryCodeRegexPattern = "[A-Z]{1,4}";
 
     internal const int AccountNameMinLength = 1;
     internal const int AccountNameMaxLength = 256;

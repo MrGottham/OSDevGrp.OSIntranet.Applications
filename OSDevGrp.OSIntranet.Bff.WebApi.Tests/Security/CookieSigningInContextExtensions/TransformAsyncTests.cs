@@ -52,4 +52,60 @@ public class TransformAsyncTests
         Assert.That((cookieOptions.Expires!.Value - authenticationExpires.UtcDateTime).Duration(), Is.LessThan(TimeSpan.FromSeconds(1)));
         Assert.That(authenticationProperties.Items, Is.Empty);
     }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task TransformAsync_WhenPrincipalHasContactsClaim_KeepsContactsClaim()
+    {
+        ClaimsPrincipal principal = new(new ClaimsIdentity(
+        [
+            new Claim(DomainServices.Security.ClaimTypes.ContactsClaimType, _fixture!.Create<string>())
+        ], "Test"));
+        CookieSigningInContext context = CreateContext(principal);
+
+        await context.TransformAsync();
+
+        Assert.That(context.Principal!.FindFirst(DomainServices.Security.ClaimTypes.ContactsClaimType), Is.Not.Null);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task TransformAsync_WhenPrincipalHasCountryCodeClaim_DropsCountryCodeClaim()
+    {
+        ClaimsPrincipal principal = new(new ClaimsIdentity(
+        [
+            new Claim(DomainServices.Security.ClaimTypes.CountryCodeClaimType, _fixture!.Create<string>())
+        ], "Test"));
+        CookieSigningInContext context = CreateContext(principal);
+
+        await context.TransformAsync();
+
+        Assert.That(context.Principal!.FindFirst(DomainServices.Security.ClaimTypes.CountryCodeClaimType), Is.Null);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task TransformAsync_WhenPrincipalHasMicrosoftTokenClaim_DropsMicrosoftTokenClaim()
+    {
+        ClaimsPrincipal principal = new(new ClaimsIdentity(
+        [
+            new Claim(DomainServices.Security.ClaimTypes.MicrosoftTokenClaimType, _fixture!.Create<string>())
+        ], "Test"));
+        CookieSigningInContext context = CreateContext(principal);
+
+        await context.TransformAsync();
+
+        Assert.That(context.Principal!.FindFirst(DomainServices.Security.ClaimTypes.MicrosoftTokenClaimType), Is.Null);
+    }
+
+    private static CookieSigningInContext CreateContext(ClaimsPrincipal principal)
+    {
+        return new CookieSigningInContext(
+            new DefaultHttpContext(),
+            new AuthenticationScheme("TestScheme", "Test scheme", typeof(CookieAuthenticationHandler)),
+            new CookieAuthenticationOptions(),
+            principal,
+            new AuthenticationProperties(),
+            new CookieOptions());
+    }
 }

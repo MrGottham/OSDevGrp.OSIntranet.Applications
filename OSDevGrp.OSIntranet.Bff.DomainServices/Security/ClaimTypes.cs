@@ -16,5 +16,11 @@ public static class ClaimTypes
 
     public const string CommonDataClaimType = "urn:osdevgrp:osintranet:claims:commondata";
 
+    public const string ContactsClaimType = "urn:osdevgrp:osintranet:claims:contacts";
+
+    public const string CountryCodeClaimType = "urn:osdevgrp:osintranet:claims:countrycode";
+
+    public const string MicrosoftTokenClaimType = "urn:osdevgrp:osintranet:claims:tokens:external:microsoft";
+
     #endregion
 }
