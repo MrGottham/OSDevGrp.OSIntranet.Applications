@@ -5,6 +5,7 @@ using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.UserInfo;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Security;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Tests.Security.UserHelper;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces;
+using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces.SecurityContext;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.TestData;
 using OSDevGrp.OSIntranet.WebApi.ClientApi;
 using System.Security.Claims;
@@ -683,9 +684,73 @@ public class GetUserInfoAsyncTests
         Assert.That(result!.HasCommonDataAccess, Is.EqualTo(hasCommonDataAccess));
     }
 
-    private IUserInfoProvider CreateSut(bool isAuthenticated = true, bool hasNameIdentifier = true, string? nameIdentifier = null, bool hasFullName = true, string? fullName = null, bool hasMailAddress = true, string? mailAddress = null, bool hasAccountingAccess = true, bool hasDefaultAccountingNumber = true, int? defaultAccountingNumber = null, IEnumerable<AccountingModel>? accountings = null, bool isAccountingAdministrator = true, bool isAccountingCreator = true, bool isAccountingModifier = true, bool isAccountingViewer = true, bool hasCommonDataAccess = true)
+    [Test]
+    [Category("UnitTest")]
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task GetUserInfoAsync_WhenCalledWithAuthenticatedClaimsPrincipal_ReturnsUserInfoModelWhereHasContactsAccessIsEqualToHasContactsAccessFromUserHelper(bool hasContactsAccess)
     {
-        _userHelperMock!.Setup(_fixture!, isAuthenticated: isAuthenticated, hasNameIdentifier: hasNameIdentifier, nameIdentifier: nameIdentifier, hasFullName: hasFullName, fullName: fullName, hasMailAddress: hasMailAddress, mailAddress: mailAddress, hasAccountingAccess: hasAccountingAccess, hasDefaultAccountingNumber: hasDefaultAccountingNumber, defaultAccountingNumber: defaultAccountingNumber, isAccountingAdministrator: isAccountingAdministrator, isAccountingCreator: isAccountingCreator, isAccountingModifier: isAccountingModifier, isAccountingViewer: isAccountingViewer, hasCommonDataAccess: hasCommonDataAccess);
+        IUserInfoProvider sut = CreateSut(isAuthenticated: true, hasContactsAccess: hasContactsAccess);
+
+        ClaimsPrincipal claimsPrincipal = _fixture!.CreateAuthenticatedClaimsPrincipal();
+        IUserInfoModel? result = await sut.GetUserInfoAsync(claimsPrincipal);
+
+        Assert.That(result!.HasContactsAccess, Is.EqualTo(hasContactsAccess));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task GetUserInfoAsync_WhenCalledWithAuthenticatedClaimsPrincipalWhichHasContactsAccess_ReturnsUserInfoModelWhereDefaultCountryCodeIsFromUserHelper()
+    {
+        string defaultCountryCode = _fixture!.Create<string>();
+        IUserInfoProvider sut = CreateSut(isAuthenticated: true, hasContactsAccess: true, defaultCountryCode: defaultCountryCode);
+
+        ClaimsPrincipal claimsPrincipal = _fixture!.CreateAuthenticatedClaimsPrincipal();
+        IUserInfoModel? result = await sut.GetUserInfoAsync(claimsPrincipal);
+
+        Assert.That(result!.DefaultCountryCode, Is.EqualTo(defaultCountryCode));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task GetUserInfoAsync_WhenCalledWithAuthenticatedClaimsPrincipalWhichDoesNotHaveContactsAccess_ReturnsUserInfoModelWhereDefaultCountryCodeIsNull()
+    {
+        IUserInfoProvider sut = CreateSut(isAuthenticated: true, hasContactsAccess: false);
+
+        ClaimsPrincipal claimsPrincipal = _fixture!.CreateAuthenticatedClaimsPrincipal();
+        IUserInfoModel? result = await sut.GetUserInfoAsync(claimsPrincipal);
+
+        Assert.That(result!.DefaultCountryCode, Is.Null);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task GetUserInfoAsync_WhenCalledWithAuthenticatedClaimsPrincipalWhichDoesNotHaveContactsAccess_AssertGetDefaultCountryCodeWasNotCalledOnUserHelper()
+    {
+        IUserInfoProvider sut = CreateSut(isAuthenticated: true, hasContactsAccess: false);
+
+        ClaimsPrincipal claimsPrincipal = _fixture!.CreateAuthenticatedClaimsPrincipal();
+        await sut.GetUserInfoAsync(claimsPrincipal);
+
+        _userHelperMock!.Verify(m => m.GetDefaultCountryCode(It.IsAny<string>()), Times.Never);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task GetUserInfoAsync_WhenCalledWithSecurityContextWhichHasContactsAccess_AssertGetDefaultCountryCodeWasCalledOnUserHelperWithAccessTokenFromSecurityContext()
+    {
+        IUserInfoProvider sut = CreateSut(isAuthenticated: true, hasContactsAccess: true);
+
+        string accessToken = _fixture!.Create<string>();
+        ISecurityContext securityContext = _fixture!.CreateSecurityContext(token: _fixture!.CreateToken(token: accessToken));
+        await sut.GetUserInfoAsync(securityContext, CancellationToken.None);
+
+        _userHelperMock!.Verify(m => m.GetDefaultCountryCode(accessToken), Times.Once);
+    }
+
+    private IUserInfoProvider CreateSut(bool isAuthenticated = true, bool hasNameIdentifier = true, string? nameIdentifier = null, bool hasFullName = true, string? fullName = null, bool hasMailAddress = true, string? mailAddress = null, bool hasAccountingAccess = true, bool hasDefaultAccountingNumber = true, int? defaultAccountingNumber = null, IEnumerable<AccountingModel>? accountings = null, bool isAccountingAdministrator = true, bool isAccountingCreator = true, bool isAccountingModifier = true, bool isAccountingViewer = true, bool hasCommonDataAccess = true, bool hasContactsAccess = true, string? defaultCountryCode = null)
+    {
+        _userHelperMock!.Setup(_fixture!, isAuthenticated: isAuthenticated, hasNameIdentifier: hasNameIdentifier, nameIdentifier: nameIdentifier, hasFullName: hasFullName, fullName: fullName, hasMailAddress: hasMailAddress, mailAddress: mailAddress, hasAccountingAccess: hasAccountingAccess, hasDefaultAccountingNumber: hasDefaultAccountingNumber, defaultAccountingNumber: defaultAccountingNumber, isAccountingAdministrator: isAccountingAdministrator, isAccountingCreator: isAccountingCreator, isAccountingModifier: isAccountingModifier, isAccountingViewer: isAccountingViewer, hasCommonDataAccess: hasCommonDataAccess, hasContactsAccess: hasContactsAccess, defaultCountryCode: defaultCountryCode);
 
         _accountingGatewayMock!.Setup(m => m.GetAccountingsAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.FromResult(accountings ?? _fixture.CreateMany<AccountingModel>(_random!.Next(5, 10)).ToArray()));

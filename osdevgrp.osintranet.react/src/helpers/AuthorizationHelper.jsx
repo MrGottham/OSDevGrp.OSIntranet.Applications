@@ -40,4 +40,8 @@ export default class AuthorizationHelper {
     hasCommonDataAccess(userInfo) {
         return this.authenticatedUser(userInfo) && userInfo.hasCommonDataAccess !== undefined && userInfo.hasCommonDataAccess !== null && userInfo.hasCommonDataAccess === true;
     }
+
+    hasContactsAccess(userInfo) {
+        return this.authenticatedUser(userInfo) && userInfo.hasContactsAccess !== undefined && userInfo.hasContactsAccess !== null && userInfo.hasContactsAccess === true;
+    }
 }

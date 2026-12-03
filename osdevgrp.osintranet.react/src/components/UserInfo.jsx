@@ -49,6 +49,7 @@ function UserInfo() {
                 <Col xs={12} sm={12} md={5} lg={4} xl={4} xxl={3}>
                     <Row xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} className='g-3'>
                         {getPermissionsContent(userInfo, authorizationHelper, userInfo.staticTexts, staticTextHelper)}
+                        {getContactsContent(userInfo, authorizationHelper, userInfo.staticTexts, staticTextHelper)}
                         {getFinancialManagementContent(userInfo, authorizationHelper, userInfo.staticTexts, staticTextHelper)}
                     </Row>
                 </Col>
@@ -97,6 +98,7 @@ function UserInfo() {
                 <Card>
                     <Card.Body>
                         <Card.Title>{staticTextHelper.getPermissionsText(staticTexts)}</Card.Title>
+                        {getPermissionContent(authorizationHelper.hasContactsAccess(userInfo), staticTextHelper.getContactsText(staticTexts), 'mt-3')}
                         {getPermissionContent(authorizationHelper.hasAccountingAccess(userInfo), staticTextHelper.getFinancialManagementText(staticTexts), 'mt-3')}
                         {getPermissionContent(authorizationHelper.isAccountingAdministrator(userInfo), staticTextHelper.getAdministratorText(staticTexts), 'mt-3 ps-3')}
                         {getPermissionContent(authorizationHelper.isAccountingCreator(userInfo), staticTextHelper.getCreatorText(staticTexts), 'mt-3 ps-3')}
@@ -119,6 +121,40 @@ function UserInfo() {
 
         return (
             <Card.Text className={className}><span><FontAwesomeIcon icon={faCheck} />&nbsp;{permissionName}</span></Card.Text>
+        );
+    }
+
+    function getContactsContent(userInfo, authorizationHelper, staticTexts, staticTextHelper) {
+        if (authorizationHelper.hasContactsAccess(userInfo) === false) {
+            return (
+                <>
+                </>
+            );
+        }
+
+        return (
+            <Col>
+                <Card>
+                    <Card.Body>
+                        <Card.Title>{staticTextHelper.getContactsText(staticTexts)}</Card.Title>
+                        <Card.Text className='mt-3'>{staticTextHelper.getDefaultCountryCodeText(staticTexts)}</Card.Text>
+                        {getDefaultCountryCodeContent(userInfo.defaultCountryCode)}
+                    </Card.Body>
+                </Card>
+            </Col>
+        );
+    }
+
+    function getDefaultCountryCodeContent(defaultCountryCode) {
+        if (defaultCountryCode === undefined || defaultCountryCode === null || defaultCountryCode.length === 0) {
+            return (
+                <>
+                </>
+            );
+        }
+
+        return (
+            <Card.Text><strong>{defaultCountryCode}</strong></Card.Text>
         );
     }
 

@@ -132,6 +132,8 @@ internal class StaticTextProvider : IStaticTextProvider
         staticTexts.Add(StaticTextKey.IdentifierAlreadyExists, "Den angivne identifier eksisterer allerede.");
         staticTexts.Add(StaticTextKey.UnknownIdentifier, "Den angivne identifier er ukendt.");
         staticTexts.Add(StaticTextKey.CommonData, "Fælles data");
+        staticTexts.Add(StaticTextKey.Contacts, "Kontakter");
+        staticTexts.Add(StaticTextKey.DefaultCountryCode, "Primær landekode");
         staticTexts.Add(StaticTextKey.LetterHead, "Brevhoved");
         staticTexts.Add(StaticTextKey.LetterHeadNumber, "Nummer på brevhoved");
         staticTexts.Add(StaticTextKey.RequiredValueValidationError, "{0} skal angives.");
