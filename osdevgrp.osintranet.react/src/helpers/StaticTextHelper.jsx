@@ -83,6 +83,14 @@ export default class StaticTextHelper {
         return this.getStaticTextByKey(staticTexts, 'Viewer');
     }
 
+    getContactsText(staticTexts) {
+        return this.getStaticTextByKey(staticTexts, 'Contacts');
+    }
+
+    getDefaultCountryCodeText(staticTexts) {
+        return this.getStaticTextByKey(staticTexts, 'DefaultCountryCode');
+    }
+
     getFinancialManagementText(staticTexts) {
         return this.getStaticTextByKey(staticTexts, 'FinancialManagement');
     }
