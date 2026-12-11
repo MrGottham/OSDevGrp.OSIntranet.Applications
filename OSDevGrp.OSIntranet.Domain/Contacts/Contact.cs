@@ -101,6 +101,8 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
 
         public ushort? Age => CalculateAge();
 
+        public IBirthday UpcomingBirthday => GetUpcomingBirthday(DateOnly.FromDateTime(DateTime.Today));
+
         public string MailAddress
         {
             get => _mailAddress;
@@ -161,22 +163,26 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
                    MatchingMobilePhone(searchFor, searchOptions);
         }
 
-        public bool HasBirthdayWithinDays(int days)
+        public IBirthday GetUpcomingBirthday(DateOnly today)
         {
             if (Birthday.HasValue == false)
             {
-                return false;
+                return null;
             }
 
-            DateTime nextBirthday = Birthday.Value.AddYears(DateTime.Today.Year - Birthday.Value.Year);
-            if (nextBirthday.Date < DateTime.Today)
+            DateOnly birthday = DateOnly.FromDateTime(Birthday.Value);
+            if (birthday > today)
             {
-                nextBirthday = nextBirthday.AddYears(1);
+                return new UpcomingBirthday(birthday, 0);
             }
 
-            int daysToBirthdayThisYear = nextBirthday.Subtract(DateTime.Today).Days;
+            DateOnly upcomingBirthday = birthday.AddYears(today.Year - birthday.Year);
+            if (upcomingBirthday < today)
+            {
+                upcomingBirthday = birthday.AddYears(today.Year - birthday.Year + 1);
+            }
 
-            return daysToBirthdayThisYear >= 0 && daysToBirthdayThisYear <= days;
+            return new UpcomingBirthday(upcomingBirthday, Convert.ToUInt16(upcomingBirthday.Year - birthday.Year));
         }
 
         public string CalculateIdentifier()

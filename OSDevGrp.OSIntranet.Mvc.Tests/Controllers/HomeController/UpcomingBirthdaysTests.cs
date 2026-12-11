@@ -140,7 +140,7 @@ namespace OSDevGrp.OSIntranet.Mvc.Tests.Controllers.HomeController
         [Category("UnitTest")]
         public async Task UpcomingBirthdays_WhenTokenWasReturnedFromTokenHelperFactory_ReturnsPartialViewResultWhereModelIsCollectionOfContactWithUpcomingBirthdayViewModel()
         {
-            IEnumerable<IContact> contactCollection = _fixture.CreateMany<IContact>(_random.Next(10, 15)).ToList();
+            IEnumerable<IContact> contactCollection = Enumerable.Range(0, _random.Next(10, 15)).Select(_ => _fixture.BuildContactMock().Object).ToList();
             Controller sut = CreateSut(contactCollection: contactCollection);
 
             PartialViewResult result = (PartialViewResult) await sut.UpcomingBirthdays(_fixture.Create<int>());
@@ -160,7 +160,7 @@ namespace OSDevGrp.OSIntranet.Mvc.Tests.Controllers.HomeController
                 .Returns(Task.FromResult(hasRefreshableToken ? refreshableToken ?? _fixture.BuildRefreshableTokenMock().Object : null));
 
             _queryBusMock.Setup(m => m.QueryAsync<IGetContactWithBirthdayCollectionQuery, IEnumerable<IContact>>(It.IsAny<IGetContactWithBirthdayCollectionQuery>()))
-                .Returns(Task.FromResult(contactCollection ?? _fixture.CreateMany<IContact>(_random.Next(10, 15)).AsEnumerable()));
+                .Returns(Task.FromResult(contactCollection ?? Enumerable.Range(0, _random.Next(10, 15)).Select(_ => _fixture.BuildContactMock().Object).AsEnumerable()));
 
             return new Controller(_commandBusMock.Object, _queryBusMock.Object, _claimResolverMock.Object, _tokenHelperFactoryMock.Object, ConverterFactoryCreator.Create());
         }

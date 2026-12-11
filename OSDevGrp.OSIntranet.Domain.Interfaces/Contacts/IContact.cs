@@ -27,6 +27,8 @@ namespace OSDevGrp.OSIntranet.Domain.Interfaces.Contacts
 
         ushort? Age { get; }
 
+        IBirthday UpcomingBirthday { get; }
+
         string MailAddress { get; set; }
 
         ICompany Company { get; set; }
@@ -43,7 +45,7 @@ namespace OSDevGrp.OSIntranet.Domain.Interfaces.Contacts
 
         bool IsMatch(string searchFor, SearchOptions searchOptions);
 
-        bool HasBirthdayWithinDays(int days);
+        IBirthday GetUpcomingBirthday(DateOnly today);
 
         string CalculateIdentifier();
     }

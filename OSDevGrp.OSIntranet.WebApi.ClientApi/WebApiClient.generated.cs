@@ -5392,6 +5392,26 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BirthdayModel
+    {
+        [System.Text.Json.Serialization.JsonConstructor]
+        public BirthdayModel(int @age, DateTimeOffset @birthday)
+        {
+            this.Birthday = @birthday;
+            this.Age = @age;
+        }
+
+        [System.Text.Json.Serialization.JsonPropertyName("birthday")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public DateTimeOffset Birthday { get; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("age")]
+        [System.ComponentModel.DataAnnotations.Range(0, 65535)]
+        public int Age { get; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class BudgetAccountGroupModel
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -5722,7 +5742,7 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
     public partial class ContactModel
     {
         [System.Text.Json.Serialization.JsonConstructor]
-        public ContactModel(string? @acquaintance, AddressModel @address, int? @age, DateTimeOffset? @birthday, CompanyModel? @company, ContactGroupModel @contactGroup, string @externalIdentifier, string? @homePhone, int @lendingLimit, string? @mailAddress, string? @mobilePhone, NameModel @name, PaymentTermModel @paymentTerm, string? @personalHomePage, string? @primaryPhone, string? @secondaryPhone)
+        public ContactModel(string? @acquaintance, AddressModel @address, int? @age, DateTimeOffset? @birthday, CompanyModel? @company, ContactGroupModel @contactGroup, string @externalIdentifier, string? @homePhone, int @lendingLimit, string? @mailAddress, string? @mobilePhone, NameModel @name, PaymentTermModel @paymentTerm, string? @personalHomePage, string? @primaryPhone, string? @secondaryPhone, BirthdayModel? @upcomingBirthday)
         {
             this.ExternalIdentifier = @externalIdentifier;
             this.Name = @name;
@@ -5733,6 +5753,7 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
             this.MobilePhone = @mobilePhone;
             this.Birthday = @birthday;
             this.Age = @age;
+            this.UpcomingBirthday = @upcomingBirthday;
             this.MailAddress = @mailAddress;
             this.Company = @company;
             this.ContactGroup = @contactGroup;
@@ -5780,6 +5801,9 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
 
         [System.Text.Json.Serialization.JsonPropertyName("age")]
         public int? Age { get; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("upcomingBirthday")]
+        public BirthdayModel? UpcomingBirthday { get; }
 
         [System.Text.Json.Serialization.JsonPropertyName("mailAddress")]
         [System.ComponentModel.DataAnnotations.StringLength(256)]

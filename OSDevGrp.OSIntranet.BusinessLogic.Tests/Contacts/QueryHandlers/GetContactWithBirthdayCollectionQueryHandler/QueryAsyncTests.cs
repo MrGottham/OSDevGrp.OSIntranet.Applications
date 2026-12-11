@@ -58,7 +58,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.QueryHandlers.GetCont
 
         [Test]
         [Category("UnitTest")]
-        public async Task QueryAsync_WhenCalled_AssertBirthdayWithinDaysWasCalledOnGetContactWithBirthdayCollectionQuery()
+        public async Task QueryAsync_WhenCalled_AssertGetUpcomingBirthdayWasCalledOnGetContactWithBirthdayCollectionQuery()
         {
             QueryHandler sut = CreateSut();
 
@@ -95,7 +95,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.QueryHandlers.GetCont
 
         [Test]
         [Category("UnitTest")]
-        public async Task QueryAsync_WhenCalledAndContactCollectionWasNotReturnedFromMicrosoftGraphRepository_AssertHasBirthdayWithinDaysWasNotCalledOnAnyContact()
+        public async Task QueryAsync_WhenCalledAndContactCollectionWasNotReturnedFromMicrosoftGraphRepository_AssertGetUpcomingBirthdayWasNotCalledOnAnyContact()
         {
             IEnumerable<Mock<IContact>> microsoftGraphContactMockCollection = new List<Mock<IContact>>
             {
@@ -114,7 +114,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.QueryHandlers.GetCont
 
             foreach (Mock<IContact> contactMock in microsoftGraphContactMockCollection)
             {
-                contactMock.Verify(m => m.HasBirthdayWithinDays(It.IsAny<int>()), Times.Never);
+                contactMock.Verify(m => m.GetUpcomingBirthday(It.IsAny<DateOnly>()), Times.Never);
             }
         }
 
@@ -146,7 +146,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.QueryHandlers.GetCont
 
         [Test]
         [Category("UnitTest")]
-        public async Task QueryAsync_WhenCalledAndAppliedContactSupplementCollectionWasNotReturnedFromContactRepository_AssertHasBirthdayWithinDaysWasNotCalledOnAnyContact()
+        public async Task QueryAsync_WhenCalledAndAppliedContactSupplementCollectionWasNotReturnedFromContactRepository_AssertGetUpcomingBirthdayWasNotCalledOnAnyContact()
         {
             IEnumerable<Mock<IContact>> appliedContactSupplementMockCollection = new List<Mock<IContact>>
             {
@@ -165,7 +165,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.QueryHandlers.GetCont
 
             foreach (Mock<IContact> contactMock in appliedContactSupplementMockCollection)
             {
-                contactMock.Verify(m => m.HasBirthdayWithinDays(It.IsAny<int>()), Times.Never);
+                contactMock.Verify(m => m.GetUpcomingBirthday(It.IsAny<DateOnly>()), Times.Never);
             }
         }
 
@@ -184,7 +184,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.QueryHandlers.GetCont
 
         [Test]
         [Category("UnitTest")]
-        public async Task QueryAsync_WhenCalledAndAppliedContactSupplementCollectionWasReturnedFromContactRepository_AssertHasBirthdayWithinDaysWasCalledOnEachContactWithinAppliedContactSupplementCollectionFromContactRepository()
+        public async Task QueryAsync_WhenCalledAndAppliedContactSupplementCollectionWasReturnedFromContactRepository_AssertGetUpcomingBirthdayWasCalledOnEachContactWithinAppliedContactSupplementCollectionFromContactRepository()
         {
             IEnumerable<Mock<IContact>> appliedContactSupplementMockCollection = new List<Mock<IContact>>
             {
@@ -198,36 +198,31 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.QueryHandlers.GetCont
             };
             QueryHandler sut = CreateSut(appliedContactSupplementCollection: appliedContactSupplementMockCollection.Select(m => m.Object).ToArray());
 
-            int birthdayWithinDays = _fixture.Create<int>();
-            IGetContactWithBirthdayCollectionQuery query = CreateGetContactWithBirthdayCollectionQueryMock(birthdayWithinDays).Object;
+            IGetContactWithBirthdayCollectionQuery query = CreateGetContactWithBirthdayCollectionQueryMock().Object;
             await sut.QueryAsync(query);
 
             foreach (Mock<IContact> contactMock in appliedContactSupplementMockCollection)
             {
-                contactMock.Verify(m => m.HasBirthdayWithinDays(It.Is<int>(value => value == birthdayWithinDays)), Times.Once);
+                contactMock.Verify(m => m.GetUpcomingBirthday(It.IsAny<DateOnly>()), Times.Once);
             }
         }
 
         [Test]
         [Category("UnitTest")]
-        public async Task QueryAsync_WhenCalledAndAppliedContactSupplementCollectionWasReturnedFromContactRepository_ReturnsContactWithBirthdayCollectionBasedOnAppliedContactSupplementCollection()
+        public async Task QueryAsync_WhenCalledAndAppliedContactSupplementCollectionWasReturnedFromContactRepository_ReturnsOnlyContactsWithUpcomingBirthdayWithinBirthdayWithinDays()
         {
-            IEnumerable<IContact> appliedContactSupplementCollection = new List<IContact>
-            {
-                _fixture.BuildContactMock(hasBirthdayWithinDays: true).Object,
-                _fixture.BuildContactMock(hasBirthdayWithinDays: false).Object,
-                _fixture.BuildContactMock(hasBirthdayWithinDays: true).Object,
-                _fixture.BuildContactMock(hasBirthdayWithinDays: false).Object,
-                _fixture.BuildContactMock(hasBirthdayWithinDays: true).Object,
-                _fixture.BuildContactMock(hasBirthdayWithinDays: false).Object,
-                _fixture.BuildContactMock(hasBirthdayWithinDays: true).Object
-            };
-            QueryHandler sut = CreateSut(appliedContactSupplementCollection: appliedContactSupplementCollection);
+            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+            const int birthdayWithinDays = 14;
+            IContact contactWithBirthdayToday = _fixture.BuildContactMock(upcomingBirthday: _fixture.BuildUpcomingBirthdayMock(today).Object).Object;
+            IContact contactWithBirthdayOnLastDayInWindow = _fixture.BuildContactMock(upcomingBirthday: _fixture.BuildUpcomingBirthdayMock(today.AddDays(birthdayWithinDays)).Object).Object;
+            IContact contactWithBirthdayAfterWindow = _fixture.BuildContactMock(upcomingBirthday: _fixture.BuildUpcomingBirthdayMock(today.AddDays(birthdayWithinDays + 1)).Object).Object;
+            IContact contactWithoutBirthday = _fixture.BuildContactMock(hasBirthday: false).Object;
+            QueryHandler sut = CreateSut(appliedContactSupplementCollection: new List<IContact> { contactWithBirthdayToday, contactWithBirthdayAfterWindow, contactWithoutBirthday, contactWithBirthdayOnLastDayInWindow });
 
-            IGetContactWithBirthdayCollectionQuery query = CreateGetContactWithBirthdayCollectionQueryMock().Object;
+            IGetContactWithBirthdayCollectionQuery query = CreateGetContactWithBirthdayCollectionQueryMock(birthdayWithinDays).Object;
             IEnumerable<IContact> result = await sut.QueryAsync(query);
 
-            Assert.That(result.All(contact => contact.HasBirthdayWithinDays(It.IsAny<int>())), Is.True);
+            Assert.That(result.ToList(), Is.EquivalentTo(new[] { contactWithBirthdayToday, contactWithBirthdayOnLastDayInWindow }));
         }
 
         private QueryHandler CreateSut(bool hasMicrosoftGraphContactCollection = true, IEnumerable<IContact> microsoftGraphContactCollection = null, bool hasAppliedContactSupplementCollection = true, IEnumerable<IContact> appliedContactSupplementCollection = null)

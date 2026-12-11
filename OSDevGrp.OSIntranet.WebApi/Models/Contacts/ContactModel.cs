@@ -40,6 +40,8 @@ public class ContactModel
 
     public ushort? Age { get; set; }
 
+    public BirthdayModel UpcomingBirthday { get; set; }
+
     [StringLength(256)]
     [RegularExpression(ValidationRegexPatterns.MailAddressRegexPattern)]
     public string MailAddress { get; set; }

@@ -10,9 +10,11 @@ namespace OSDevGrp.OSIntranet.Domain.TestHelpers
 {
     public static class ContactMockBuilder
     {
-        public static Mock<IContact> BuildContactMock(this Fixture fixture, bool hasInternalIdentifier = true, string internalIdentifier = null, bool hasExternalIdentifier = true, string externalIdentifier = null, bool hasAddress = true, IAddress address = null, bool hasBirthday = true, DateTime? birthday = null, bool hasCompany = true, ICompany company = null, bool hasContactGroup = true, IContactGroup contactGroup = null, bool hasPaymentTerm = true, IPaymentTerm paymentTerm = null, bool? isMatch = null, bool? hasBirthdayWithinDays = null)
+        public static Mock<IContact> BuildContactMock(this Fixture fixture, bool hasInternalIdentifier = true, string internalIdentifier = null, bool hasExternalIdentifier = true, string externalIdentifier = null, bool hasAddress = true, IAddress address = null, bool hasBirthday = true, DateTime? birthday = null, bool hasCompany = true, ICompany company = null, bool hasContactGroup = true, IContactGroup contactGroup = null, bool hasPaymentTerm = true, IPaymentTerm paymentTerm = null, bool? isMatch = null, IBirthday upcomingBirthday = null)
         {
             NullGuard.NotNull(fixture, nameof(fixture));
+
+            IBirthday upcomingBirthdayValue = upcomingBirthday ?? fixture.BuildUpcomingBirthdayMock().Object;
 
             Random random = new Random(fixture.Create<int>());
 
@@ -37,6 +39,8 @@ namespace OSDevGrp.OSIntranet.Domain.TestHelpers
                 .Returns(hasBirthday ? birthday ?? DateTime.Today.AddYears(random.Next(10, 75) * -1).AddDays(random.Next(0, 365)) : (DateTime?) null);
             contactMock.Setup(m => m.Age)
                 .Returns(hasBirthday ? (ushort?) random.Next(10, 75) : null);
+            contactMock.Setup(m => m.UpcomingBirthday)
+                .Returns(upcomingBirthdayValue);
             contactMock.Setup(m => m.MailAddress)
                 .Returns(fixture.Create<string>());
             contactMock.Setup(m => m.Company)
@@ -61,9 +65,19 @@ namespace OSDevGrp.OSIntranet.Domain.TestHelpers
                 .Returns(fixture.Create<DateTime>());
             contactMock.Setup(m => m.IsMatch(It.IsAny<string>(), It.IsAny<SearchOptions>()))
                 .Returns(isMatch ?? fixture.Create<bool>());
-            contactMock.Setup(m => m.HasBirthdayWithinDays(It.IsAny<int>()))
-                .Returns(hasBirthdayWithinDays ?? fixture.Create<bool>());
+            contactMock.Setup(m => m.GetUpcomingBirthday(It.IsAny<DateOnly>()))
+                .Returns(upcomingBirthdayValue);
             return contactMock;
+        }
+
+        public static Mock<IBirthday> BuildUpcomingBirthdayMock(this Fixture fixture, DateOnly? date = null, ushort? age = null)
+        {
+            Mock<IBirthday> upcomingBirthdayMock = new Mock<IBirthday>();
+            upcomingBirthdayMock.Setup(m => m.Date)
+                .Returns(date ?? DateOnly.FromDateTime(DateTime.Today));
+            upcomingBirthdayMock.Setup(m => m.Age)
+                .Returns(age ?? fixture.Create<ushort>());
+            return upcomingBirthdayMock;
         }
 
         public static Mock<ICompany> BuildCompanyMock(this Fixture fixture, ICompanyName companyName = null)

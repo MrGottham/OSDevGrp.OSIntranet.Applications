@@ -99,11 +99,13 @@ namespace OSDevGrp.OSIntranet.Mvc.Controllers
                 RefreshToken = token.RefreshToken,
                 Expires = token.Expires
             };
-            IEnumerable<IContact> contacts = await _queryBus.QueryAsync<IGetContactWithBirthdayCollectionQuery, IEnumerable<IContact>>(query);
+            IEnumerable<IContact> contactsWithUpcomingBirthday = await _queryBus.QueryAsync<IGetContactWithBirthdayCollectionQuery, IEnumerable<IContact>>(query);
 
-            List<ContactWithUpcomingBirthdayViewModel> contactWithUpcomingBirthdayViewModels = contacts.AsParallel()
-                .Where(contact => contact.Birthday.HasValue)
-                .Select(_homeViewModelConverter.Convert<IContact, ContactWithUpcomingBirthdayViewModel>)
+            List<ContactWithUpcomingBirthdayViewModel> contactWithUpcomingBirthdayViewModels = contactsWithUpcomingBirthday.AsParallel()
+                .Select(contactWithUpcomingBirthday =>
+                {
+                    return _homeViewModelConverter.Convert<IContact, ContactWithUpcomingBirthdayViewModel>(contactWithUpcomingBirthday);
+                })
                 .OrderBy(contactWithUpcomingBirthdayViewModel => contactWithUpcomingBirthdayViewModel.UpcomingBirthday)
                 .ThenBy(contactWithUpcomingBirthdayViewModel => contactWithUpcomingBirthdayViewModel.DisplayName)
                 .ToList();

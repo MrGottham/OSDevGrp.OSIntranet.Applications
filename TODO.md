@@ -35,11 +35,11 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 
 #### Upstream birthday operation
 
-* Define `IUpcomingBirthday` in `OSDevGrp.OSIntranet.Domain.Interfaces/Contacts` with get-only `DateOnly Date` and `int Age` properties. Provide an immutable implementation in `OSDevGrp.OSIntranet.Domain`.
-* `IContact` exposes `IUpcomingBirthday? GetUpcomingBirthday(DateOnly referenceDate)`, implemented by `Contact`. It returns `null` when no birthday is recorded. The result's `Age` is the age the contact will turn on `Date`; the existing `IContact.Age` still means current age.
+* Define `IBirthday` in `OSDevGrp.OSIntranet.Domain.Interfaces/Contacts` with get-only `DateOnly Date` and `ushort Age` properties. Provide an immutable implementation in `OSDevGrp.OSIntranet.Domain`.
+* `IContact` exposes `IBirthday? GetUpcomingBirthday(DateOnly referenceDate)`, implemented by `Contact`. It returns `null` when no birthday is recorded. The result's `Age` is the age the contact will turn on `Date`; the existing `IContact.Age` still means current age.
 * The upstream `GET /api/contact/withbirthdays` response includes each matching contact's upcoming birthday as a calendar date (not a timestamp) and the integer age the contact will turn on that date. Keep the existing contact fields, including `Birthday`, and leave the upstream list and detail contracts unchanged.
-* Annotate the upstream birthday response DTO's integer `Age` with `[Range(0, int.MaxValue)]` to declare a minimum of 0. Keep `[Range(0, 365)]` on the upstream `withinDays` query parameter.
-* The upstream query captures server-local today once per request and passes it to `GetUpcomingBirthday`. It uses the same result to filter and populate the response, excluding contacts with no recorded birthday. The Web API maps that result to its own DTO rather than serializing `IUpcomingBirthday` directly.
+* Annotate the upstream birthday response DTO's `ushort` `Age` with `[Range(0, ushort.MaxValue)]` to declare a minimum of 0. Keep `[Range(0, 365)]` on the upstream `withinDays` query parameter.
+* The upstream query captures server-local today once per request and passes it to `GetUpcomingBirthday`. It uses the same result to filter and populate the response, excluding contacts with no recorded birthday. The Web API maps that result to its own DTO rather than serializing `IBirthday` directly.
 * Preserve upstream result order and the inclusive window: `withinDays=0` includes birthdays today, and birthdays exactly `withinDays` days away are included. Preserve the existing `AddYears` rule, including year rollover and February 29 falling on February 28 in non-leap years.
 * The generated Web API client exposes the birthday response's calculated date and age. Regenerate it from the upstream contract rather than editing it by hand.
 * Upstream tests cover birthdays today, the end of the window, year rollover, leap-day behavior, missing birth dates, and the calculated response fields without live Microsoft Graph calls.

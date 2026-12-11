@@ -177,6 +177,46 @@ public class ConvertTests
 
     [Test]
     [Category("UnitTest")]
+    public void Convert_WhenConvertingContactWithUpcomingBirthday_MapsBirthday()
+    {
+        Mock<IBirthday> upcomingBirthday = new Mock<IBirthday>();
+        upcomingBirthday.Setup(m => m.Date).Returns(new DateOnly(2026, 12, 24));
+        Mock<IContact> contact = _fixture.BuildContactMock();
+        contact.Setup(m => m.UpcomingBirthday).Returns(upcomingBirthday.Object);
+
+        ContactModel result = CreateConverter().Convert<IContact, ContactModel>(contact.Object);
+
+        Assert.That(result.UpcomingBirthday.Birthday, Is.EqualTo(new DateOnly(2026, 12, 24)));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void Convert_WhenConvertingContactWithUpcomingBirthday_MapsAge()
+    {
+        Mock<IBirthday> upcomingBirthday = new Mock<IBirthday>();
+        upcomingBirthday.Setup(m => m.Age).Returns(40);
+        Mock<IContact> contact = _fixture.BuildContactMock();
+        contact.Setup(m => m.UpcomingBirthday).Returns(upcomingBirthday.Object);
+
+        ContactModel result = CreateConverter().Convert<IContact, ContactModel>(contact.Object);
+
+        Assert.That(result.UpcomingBirthday.Age, Is.EqualTo(40));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void Convert_WhenConvertingContactWithoutUpcomingBirthday_MapsUpcomingBirthdayToNull()
+    {
+        Mock<IContact> contact = _fixture.BuildContactMock();
+        contact.Setup(m => m.UpcomingBirthday).Returns((IBirthday) null);
+
+        ContactModel result = CreateConverter().Convert<IContact, ContactModel>(contact.Object);
+
+        Assert.That(result.UpcomingBirthday, Is.Null);
+    }
+
+    [Test]
+    [Category("UnitTest")]
     public void Convert_WhenConvertingContact_DoesNotExposeInternalIdentifier()
     {
         Assert.That(typeof(ContactModel).GetProperty(nameof(IContact.InternalIdentifier)), Is.Null);
