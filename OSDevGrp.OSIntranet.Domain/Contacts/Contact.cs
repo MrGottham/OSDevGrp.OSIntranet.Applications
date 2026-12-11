@@ -20,6 +20,7 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
         private string _primaryPhone;
         private string _secondaryPhone;
         private string _mailAddress;
+        private IBirthday _birthday;
         private IContactGroup _contactGroup;
         private string _acquaintance;
         private string _personalHomePage;
@@ -97,9 +98,7 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
             set => PrimaryPhone = value;
         }
 
-        public DateTime? Birthday { get; set; }
-
-        public ushort? Age => CalculateAge();
+        public IBirthday Birthday => _birthday;
 
         public IBirthday UpcomingBirthday => GetUpcomingBirthday(DateOnly.FromDateTime(DateTime.Today));
 
@@ -163,14 +162,19 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
                    MatchingMobilePhone(searchFor, searchOptions);
         }
 
+        public void SetBirthday(DateTime? birthday)
+        {
+            _birthday = ToDateOfBirth(birthday);
+        }
+
         public IBirthday GetUpcomingBirthday(DateOnly today)
         {
-            if (Birthday.HasValue == false)
+            if (Birthday == null)
             {
                 return null;
             }
 
-            DateOnly birthday = DateOnly.FromDateTime(Birthday.Value);
+            DateOnly birthday = Birthday.Date;
             if (birthday > today)
             {
                 return new UpcomingBirthday(birthday, 0);
@@ -285,22 +289,9 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
             return pattern.IsMatch(removeSpaces ? value.Replace(" ", "") : value);
         }
 
-        private ushort? CalculateAge()
+        private static IBirthday ToDateOfBirth(DateTime? birthday)
         {
-            if (Birthday.HasValue == false)
-            {
-                return null;
-            }
-
-            DateTime today = DateTime.Today;
-            ushort age = Convert.ToUInt16(today.Year - Birthday.Value.Year);
-
-            if (age > 0 && (Birthday.Value.Month > today.Month || Birthday.Value.Month == today.Month && Birthday.Value.Day > today.Day))
-            {
-                return Convert.ToUInt16(age - 1);
-            }
-
-            return age;
+            return birthday.HasValue ? new DateOfBirth(DateOnly.FromDateTime(birthday.Value)) : null;
         }
 
         private static string CalculateIdentifierValue(string value)

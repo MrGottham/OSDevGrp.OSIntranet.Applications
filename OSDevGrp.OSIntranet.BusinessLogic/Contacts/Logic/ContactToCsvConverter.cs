@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using OSDevGrp.OSIntranet.BusinessLogic.Interfaces.Contacts.Logic;
@@ -75,7 +76,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Contacts.Logic
                 .AddColumnValue(string.IsNullOrWhiteSpace(contact.SecondaryPhone) ? contact.HomePhone : contact.SecondaryPhone)
                 .AddColumnValue(contact.MailAddress)
                 .AddColumnValue(contact.PersonalHomePage)
-                .AddColumnValue(contact.Birthday, "yyyy-MM-dd");
+                .AddColumnValue(contact.Birthday?.Date.ToDateTime(TimeOnly.MinValue), "yyyy-MM-dd");
             AddColumns(contact.ContactGroup);
             AddColumnValue(contact.Acquaintance)
                 .AddColumnValue(contact.LendingLimit);

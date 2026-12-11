@@ -47,7 +47,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Contacts.QueryHandlers
             DateOnly today = DateOnly.FromDateTime(DateTime.Today);
 
             return appliedSupplementContacts
-                .Where(contact => contact.Birthday.HasValue)
+                .Where(contact => contact.Birthday != null)
                 .Where(contact =>
                 {
                     int daysToUpcomingBirthday = contact.GetUpcomingBirthday(today).Date.DayNumber - today.DayNumber;

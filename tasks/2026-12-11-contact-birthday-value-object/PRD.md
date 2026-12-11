@@ -2,33 +2,44 @@
 
 ## Problem
 
-`IContact` exposes birthday data as two loosely related members: `DateTime? Birthday` and `ushort? Age`. The date part of `Birthday` carries a time component that is never meaningful, and `Age` is a derived value that is only computed on the fly. Callers that need the upcoming birthday (see `2026-12-11-expose-bff-contacts`, Iteration 1) must reconstruct the date and age themselves, which duplicates logic in `Contact` and `HomeViewModelConverter`.
+`IContact` exposes the date of birth and current age as two loosely related members: `DateTime? Birthday` and `ushort? Age`. A contact's date of birth is a calendar date, but the domain currently allows it to carry a time of day. Current age is derived from the date of birth and is not stored.
 
 ## Relevant Codebase
 
-- `OSDevGrp.OSIntranet.Domain.Interfaces/Contacts/IBirthday.cs`: already exists, created by `2026-12-11-expose-bff-contacts` Iteration 1. It is a get-only interface with `DateOnly Date` and `ushort Age`. Its only implementation is `OSDevGrp.OSIntranet.Domain/Contacts/UpcomingBirthday.cs`, and it is returned by `IContact.GetUpcomingBirthday(DateOnly today)`. There, `Age` is the age the contact will turn on `Date`, not the current age.
-- `OSDevGrp.OSIntranet.Domain.Interfaces/Contacts/IContact.cs`: `Birthday` (line 26), `Age` (line 28), `GetUpcomingBirthday` (line 46).
-- `OSDevGrp.OSIntranet.Domain/Contacts/Contact.cs`: `GetUpcomingBirthday` (around line 164), `CalculateAge` (around line 284).
-- `Birthday` is referenced in about 27 `.cs` files, including persistence (`20200103000_CreateContactSupplements.cs`, `DATE` column as `DateTime`) and `MicrosoftGraphModelConverter.cs` (line 85, `Birthday?.Date.AddHours(12)`).
+- `IBirthday` already exposes get-only `DateOnly Date` and `ushort Age`. Its existing implementation, `UpcomingBirthday`, is used by `IContact.UpcomingBirthday` and `IContact.GetUpcomingBirthday(DateOnly today)`.
+- The upstream upcoming-birthday work from [Expose BFF contacts, Iteration 1](../2026-12-11-expose-bff-contacts/PRD.md) is already in place. The MVC home converter and Web API map the shared result; they do not independently calculate the occurrence or age.
+- `Contact.CalculateAge` computes current age against `DateTime.Today`. Contact supplements use a nullable SQL `DATE` mapped as `DateTime?`; the Microsoft Graph converter sends birthdays at noon.
 
 ## Goal
 
-Replace `Birthday` and `Age` on `IContact` with a single `IBirthday` value object that exposes:
+Replace the existing `IContact.Birthday` and standalone `IContact.Age` with a settable `IBirthday? Birthday`. Keep `IBirthday` as the shared, read-only interface for both date-of-birth and upcoming-birthday values. The supplying member determines what the two properties mean:
 
-- `DateOnly Date`
-- `ushort Age`, the current age computed from `Date` at the time of access
+| Supplying member | `DateOnly Date` | `ushort Age` |
+| --- | --- | --- |
+| `IContact.Birthday` | Date of birth | Current age, calculated on access using the server's local calendar date |
+| `IContact.UpcomingBirthday` / `GetUpcomingBirthday(today)` | Date of the upcoming occurrence | Age the contact will turn on that occurrence; fixed when the result is calculated |
 
-Callers read birthday information through one type, and no `DateTime` time-of-day handling is needed for birthdays.
+Both values are absent when the contact has no date of birth. Document the two meanings at the supplying members. Callers must not substitute an upcoming-birthday result for the contact's date of birth.
 
-## Open Decisions
+In the backend Web API, change `ContactModel.Birthday` from `DateTime?` to a nullable `BirthdayModel` and remove the top-level `ContactModel.Age`. Reuse the same `BirthdayModel` already used by `UpcomingBirthday`, without renaming its fields. For example:
 
-These must be resolved before implementation starts:
+```json
+{
+  "birthday": { "birthday": "1990-06-15", "age": 35 },
+  "upcomingBirthday": { "birthday": "2026-06-15", "age": 36 }
+}
+```
 
-1. Nullability: should `IContact.Birthday` stay nullable (`IBirthday?`), or should a null-object represent "no birthday"?
-2. Storage: keep the `DATE` column as `DateTime` and convert at the mapping boundary, or migrate the column type?
-3. Age: computed on access (current behaviour) or stored?
-4. MVC scope: does this include migrating `HomeViewModelConverter`'s birthday calculation, or only the domain and persistence layers?
-5. `IBirthday.Age` meaning: Iteration 1 defines `Age` as the age the contact will turn on `Date`, which is a future-dated value. Goal and AC 3 define it as the current age. Pick one meaning. If both are needed, the upcoming-birthday result should use a separate type or property name, so the current-age `IBirthday.Age` stays unambiguous.
+The two dates are date-only strings (`YYYY-MM-DD`). When there is no date of birth, both properties are null.
+
+## Compatibility
+
+- Keep the nullable SQL `DATE` column, its existing EF mapping, and the rules for applying a contact supplement. Convert at the mapping boundary; no schema migration.
+- The new `birthday` object and removal of the top-level `age` are intentional breaking Web API changes. Preserve the birth date's calendar day without a time-zone shift; leave `upcomingBirthday` and unrelated fields unchanged. Regenerate the Web API client and update affected consumers in the same change.
+- Keep Microsoft Graph's outbound noon convention and preserve nulls and calendar dates on round-trip.
+- In MVC, map `IContact.Birthday.Date` (or null when no birthday is recorded) to the existing `DateTime?` contact form field. On create and update, preserve the submitted calendar date or absence through the existing command flow. Keep form binding, validation, and display formatting unchanged. MVC uses the domain value, not the Web API's `BirthdayModel`.
+- The MVC upcoming-birthday page continues to use `IContact.UpcomingBirthday.Date` and `.Age`; it must not display the current age in place of the age on the upcoming occurrence.
+- Preserve existing current-age and upcoming-birthday rules independently. For a Feb 29 birth date in a non-leap year, current age still increments on March 1, while the upcoming occurrence can fall on Feb 28.
 
 ## User Stories
 
@@ -37,28 +48,25 @@ These must be resolved before implementation starts:
 
 ## Acceptance Criteria
 
-1. `IBirthday` is defined in `OSDevGrp.OSIntranet.Domain.Interfaces` with `DateOnly Date` and `ushort Age`.
-2. `IContact` no longer exposes `Birthday` (`DateTime?`) or `Age` (`ushort?`). It exposes the birthday value object instead.
-3. `Age` is calculated from `Date` against the current date, matching the existing `CalculateAge` result for the same inputs.
-4. Persistence and the Microsoft Graph converter round-trip birthdays with no change in stored or sent values.
-5. All call sites compile, and `dotnet build OSDevGrp.OSIntranet.Applications.sln` passes.
-6. `dotnet test OSDevGrp.OSIntranet.Applications.sln --filter "Category=UnitTest"` passes, and tests cover the age calculation at the boundary birthday (today, and the day before).
+1. `IContact.Birthday` accepts a date-of-birth value or null, and `IContact` no longer exposes standalone `Age`. Both birthday results use the existing get-only `IBirthday` interface with the meanings documented above.
+2. Deterministic tests verify current age on the day before the birthday, on the birthday, and across Feb 28 and March 1 for a Feb 29 birth date in a non-leap year. An upcoming-birthday test shows that, before an occurrence, its age can differ from current age. Contacts without a date of birth still have neither value.
+3. Tests verify that persistence keeps the same date and nulls and Graph still sends the same date at noon. Web API response tests verify the nested date-only `birthday` and current age, the absence of a top-level `age`, unchanged `upcomingBirthday` output, and nulls for a contact without a birth date.
+4. MVC mapping tests cover a recorded and a missing birth date when displaying and saving a contact. The upcoming-birthday query window, result semantics, and MVC presentation remain unchanged. Existing upcoming-birthday tests still pass.
+5. `dotnet build OSDevGrp.OSIntranet.Applications.sln` and `dotnet test OSDevGrp.OSIntranet.Applications.sln --filter "Category=UnitTest"` pass.
 
 ## Scope
 
 In scope:
 
-- Domain interface and implementation for `IBirthday`.
-- Changes to `IContact`, `Contact`, and all call sites that read or write `Birthday` or `Age`.
-- Persistence and Graph mapping adjustments required by the type change.
+- A date-of-birth implementation of `IBirthday`, changes to `IContact` and `Contact`, and migration of affected birthday and current-age callers, including MVC and Web API mappings.
+- The persistence and Graph conversions required by the domain type change.
+- The backend Web API response change, generated client update, and migration of affected consumers.
 
 Out of scope:
 
-- The upcoming-birthday query (`IBirthday`, `GetUpcomingBirthday`), which is owned by `2026-12-11-expose-bff-contacts`.
-- Changes to the public Web API contract beyond what the type change forces.
+- Changes to upcoming-birthday calculation, filtering, public response shape, or BFF behavior. Adapt the calculation's input to `Birthday.Date` without changing its result.
+- Database migrations, unrelated Web API schema changes, and UI redesign.
 
-## Risks
+## Delivery
 
-- The change touches about 27 files and the persistence model. It must be reviewed as a refactor with no behaviour change.
-- Changing the `DATE` column type would require an EF migration. Converting at the mapping boundary avoids that.
-- Coordinate with `2026-12-11-expose-bff-contacts` so that Iteration 1 does not land on a shape that this refactor then has to undo.
+Deliver one end-to-end change: introduce the date-of-birth value, switch the domain contract and migrate its consumers together, then verify the age rules and boundary mappings. Use focused domain and converter unit tests for fast feedback without live MySQL or Graph access, followed by the solution build and unit suite.

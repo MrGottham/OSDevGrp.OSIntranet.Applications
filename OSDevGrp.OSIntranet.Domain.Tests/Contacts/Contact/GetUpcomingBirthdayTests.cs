@@ -101,12 +101,12 @@ namespace OSDevGrp.OSIntranet.Domain.Tests.Contacts.Contact
 
         private IContact CreateSut(bool birthdayRegistered = true, DateTime? birthday = null)
         {
-            return new Domain.Contacts.Contact(_fixture.BuildPersonNameMock().Object)
-            {
-                Birthday = birthdayRegistered
-                    ? birthday?.Date ?? DateTime.Today.AddYears(-30)
-                    : (DateTime?) null
-            };
+            DateTime? contactBirthday = birthdayRegistered ? birthday ?? DateTime.Today.AddYears(-30) : null;
+
+            IContact contact = new Domain.Contacts.Contact(_fixture.BuildPersonNameMock().Object);
+            contact.SetBirthday(contactBirthday);
+
+            return contact;
         }
     }
 }

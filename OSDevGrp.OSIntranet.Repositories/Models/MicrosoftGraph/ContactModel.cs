@@ -86,11 +86,11 @@ namespace OSDevGrp.OSIntranet.Repositories.Models.MicrosoftGraph
                 ExternalIdentifier = contactModel.Identifier,
                 HomePhone = homePhone,
                 MobilePhone = contactModel.MobilePhone,
-                Birthday = contactModel.Birthday,
                 MailAddress = contactModel.EmailAddresses == null ? null : microsoftGraphModelConverter.Convert<IEnumerable<EmailAddressModel>, string>(contactModel.EmailAddresses),
                 Company = string.IsNullOrWhiteSpace(contactModel.CompanyName) ? null : microsoftGraphModelConverter.Convert<ContactModel, ICompany>(contactModel)
             };
 
+            contact.SetBirthday(contactModel.Birthday);
             contact.AddAuditInformation(contactModel.CreatedDateTime, "Microsoft.Graph", contactModel.LastModifiedDateTime, "Microsoft.Graph");
 
             return contact;
