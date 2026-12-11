@@ -1,6 +1,7 @@
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.UserInfo;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Security;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces;
+using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces.SecurityContext;
 using OSDevGrp.OSIntranet.WebApi.ClientApi;
 using System.Collections.Concurrent;
 using System.Security.Claims;
@@ -33,8 +34,9 @@ internal class UserInfoProvider : IUserInfoProvider
         return _userHelper.IsAuthenticated(claimsPrincipal);
     }
 
-    public async Task<IUserInfoModel?> GetUserInfoAsync(ClaimsPrincipal claimsPrincipal, CancellationToken cancellationToken = default)
+    public async Task<IUserInfoModel?> GetUserInfoAsync(ISecurityContext securityContext, CancellationToken cancellationToken = default)
     {
+        ClaimsPrincipal claimsPrincipal = securityContext.User;
         if (IsAuthenticated(claimsPrincipal) == false)
         {
             return null;
@@ -57,7 +59,10 @@ internal class UserInfoProvider : IUserInfoProvider
 
         bool hasCommonDataAccess = _userHelper.HasCommonDataAccess(claimsPrincipal);
 
-        return new UserInfoModel(nameIdentifier, fullName, mailAddress, hasAccountingAccess, defaultAccountingNumber, accountings, isAccountingAdministrator, isAccountingCreator, isAccountingModifier, modifiableAccountings, isAccountingViewer, viewableAccountings, hasCommonDataAccess);
+        bool hasContactsAccess = _userHelper.HasContactsAccess(claimsPrincipal);
+        string? defaultCountryCode = hasContactsAccess ? _userHelper.GetDefaultCountryCode(securityContext.AccessToken.Token) : null;
+
+        return new UserInfoModel(nameIdentifier, fullName, mailAddress, hasAccountingAccess, defaultAccountingNumber, accountings, isAccountingAdministrator, isAccountingCreator, isAccountingModifier, modifiableAccountings, isAccountingViewer, viewableAccountings, hasCommonDataAccess, hasContactsAccess, defaultCountryCode);
     }
 
     private async Task<IReadOnlyDictionary<int, string>> GetAccountingsAsync(bool hasAccountingAccess, CancellationToken cancellationToken = default)

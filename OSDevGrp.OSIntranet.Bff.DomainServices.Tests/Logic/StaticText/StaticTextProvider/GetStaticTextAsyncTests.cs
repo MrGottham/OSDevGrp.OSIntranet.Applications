@@ -126,6 +126,8 @@ public class GetStaticTextAsyncTests
     [TestCase(StaticTextKey.IdentifierAlreadyExists, "Den angivne identifier eksisterer allerede.", 0)]
     [TestCase(StaticTextKey.UnknownIdentifier, "Den angivne identifier er ukendt.", 0)]
     [TestCase(StaticTextKey.CommonData, "Fælles data", 0)]
+    [TestCase(StaticTextKey.Contacts, "Kontakter", 0)]
+    [TestCase(StaticTextKey.DefaultCountryCode, "Primær landekode", 0)]
     [TestCase(StaticTextKey.LetterHead, "Brevhoved", 0)]
     [TestCase(StaticTextKey.LetterHeadNumber, "Nummer på brevhoved", 0)]
     [TestCase(StaticTextKey.RequiredValueValidationError, "{0} skal angives.", 1)]

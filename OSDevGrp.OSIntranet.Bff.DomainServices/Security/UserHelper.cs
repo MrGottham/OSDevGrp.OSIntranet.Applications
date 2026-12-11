@@ -1,5 +1,6 @@
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Security;
 using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
 namespace OSDevGrp.OSIntranet.Bff.DomainServices.Security;
@@ -113,6 +114,50 @@ internal class UserHelper : IUserHelper
     public bool HasCommonDataAccess(ClaimsPrincipal user)
     {
         return HasClaim(user, ClaimTypes.CommonDataClaimType);
+    }
+
+    public bool HasContactsAccess(ClaimsPrincipal user)
+    {
+        return HasClaim(user, ClaimTypes.ContactsClaimType);
+    }
+
+    public bool HasMicrosoftToken(string accessToken)
+    {
+        ClaimsPrincipal? user = GetClaimsPrincipalFromAccessToken(accessToken);
+        if (user == null)
+        {
+            return false;
+        }
+
+        return GetClaimValue(user, ClaimTypes.MicrosoftTokenClaimType) != null;
+    }
+
+    public string? GetDefaultCountryCode(string accessToken)
+    {
+        ClaimsPrincipal? user = GetClaimsPrincipalFromAccessToken(accessToken);
+        if (user == null)
+        {
+            return null;
+        }
+
+        return GetClaimValue(user, ClaimTypes.CountryCodeClaimType);
+    }
+
+    private static ClaimsPrincipal? GetClaimsPrincipalFromAccessToken(string accessToken)
+    {
+        if (string.IsNullOrWhiteSpace(accessToken))
+        {
+            return null;
+        }
+
+        JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
+        if (tokenHandler.CanReadToken(accessToken) == false)
+        {
+            return null;
+        }
+
+        JwtSecurityToken jwtSecurityToken = tokenHandler.ReadJwtToken(accessToken);
+        return new ClaimsPrincipal(new ClaimsIdentity(jwtSecurityToken.Claims));
     }
 
     private bool HasClaim(ClaimsPrincipal user, string claimType)

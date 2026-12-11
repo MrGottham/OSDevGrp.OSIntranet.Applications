@@ -128,5 +128,7 @@ public enum StaticTextKey
     ApplyPostingJournal,
     AccountIsOverdrawn,
     ExpectedIncomeHasNotBeenReachedYet,
-    ExpectedExpensesHaveAlreadyBeenReached
+    ExpectedExpensesHaveAlreadyBeenReached,
+    Contacts,
+    DefaultCountryCode
 }

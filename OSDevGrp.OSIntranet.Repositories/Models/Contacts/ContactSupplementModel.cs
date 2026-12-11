@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using OSDevGrp.OSIntranet.Core;
 using OSDevGrp.OSIntranet.Core.Interfaces;
+using OSDevGrp.OSIntranet.Domain.Contacts;
 using OSDevGrp.OSIntranet.Domain.Interfaces.Accounting;
 using OSDevGrp.OSIntranet.Domain.Interfaces.Contacts;
 using OSDevGrp.OSIntranet.Repositories.Models.Accounting;
@@ -44,9 +45,9 @@ namespace OSDevGrp.OSIntranet.Repositories.Models.Contacts
 
             contact.InternalIdentifier = Convert.ToString(contactSupplementModel.ContactSupplementIdentifier);
 
-            if (contact.Birthday.HasValue == false && contactSupplementModel.Birthday.HasValue)
+            if (contact.Birthday == null && contactSupplementModel.Birthday.HasValue)
             {
-                contact.Birthday = contactSupplementModel.Birthday.Value.Date;
+                contact.SetBirthday(contactSupplementModel.Birthday);
             }
             contact.ContactGroup = contactModelConverter.Convert<ContactGroupModel, IContactGroup>(contactSupplementModel.ContactGroup);
             contact.Acquaintance = contactSupplementModel.Acquaintance;

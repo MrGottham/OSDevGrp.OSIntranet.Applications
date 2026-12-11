@@ -117,7 +117,6 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Contacts.Commands
 
             contact.HomePhone = string.IsNullOrWhiteSpace(HomePhone) ? null : HomePhone;
             contact.MobilePhone = string.IsNullOrWhiteSpace(MobilePhone) ? null : MobilePhone;
-            contact.Birthday = Birthday?.Date;
             contact.MailAddress = string.IsNullOrWhiteSpace(MailAddress) ? null : MailAddress;
             contact.Company = Company?.ToDomain();
             contact.ContactGroup = contactGroup;
@@ -125,6 +124,8 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Contacts.Commands
             contact.PersonalHomePage = string.IsNullOrWhiteSpace(PersonalHomePage) ? null : PersonalHomePage;
             contact.LendingLimit = LendingLimit;
             contact.PaymentTerm = paymentTerm;
+
+            contact.SetBirthday(Birthday);
 
             return contact;
         }

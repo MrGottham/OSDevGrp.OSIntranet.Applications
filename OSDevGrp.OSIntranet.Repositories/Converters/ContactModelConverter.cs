@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using System;
+using AutoMapper;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using OSDevGrp.OSIntranet.Core;
@@ -38,7 +39,7 @@ namespace OSDevGrp.OSIntranet.Repositories.Converters
 
             mapperConfiguration.CreateMap<IContact, ContactSupplementModel>()
                 .ForMember(dest => dest.ContactSupplementIdentifier, opt => opt.MapFrom(src => string.IsNullOrWhiteSpace(src.InternalIdentifier) ? default : int.Parse(src.InternalIdentifier)))
-                .ForMember(dest => dest.Birthday, opt => opt.MapFrom(new NullableDateTimeResolver<IContact, ContactSupplementModel>(contact => contact.Birthday)))
+                .ForMember(dest => dest.Birthday, opt => opt.MapFrom(new NullableDateTimeResolver<IContact, ContactSupplementModel>(contact => contact.Birthday?.Date.ToDateTime(TimeOnly.MinValue))))
                 .ForMember(dest => dest.ContactGroupIdentifier, opt => opt.MapFrom(src => src.ContactGroup.Number))
                 .ForMember(dest => dest.PaymentTermIdentifier, opt => opt.MapFrom(src => src.PaymentTerm.Number))
                 .ForMember(dest => dest.PaymentTerm, opt => opt.MapFrom(src => _accountingConverter.Convert<IPaymentTerm, PaymentTermModel>(src.PaymentTerm)))

@@ -17,4 +17,8 @@ public interface IPermissionChecker
     bool IsAccountingViewer(ClaimsPrincipal user, int? accountingNumber = null);
 
     bool HasCommonDataAccess(ClaimsPrincipal user);
+
+    bool HasContactsAccess(ClaimsPrincipal user);
+
+    bool HasMicrosoftToken(string accessToken);
 }

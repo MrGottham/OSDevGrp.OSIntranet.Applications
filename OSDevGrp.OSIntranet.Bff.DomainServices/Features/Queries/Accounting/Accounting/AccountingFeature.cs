@@ -4,25 +4,17 @@ using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.Validation;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Security;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Logic.StaticText;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces;
-using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces.SecurityContext;
 using OSDevGrp.OSIntranet.WebApi.ClientApi;
 
 namespace OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Accounting.Accounting;
 
 internal class AccountingFeature : AccountingIdentificationFeatureBase<AccountingRequest, AccountingResponse, Tuple<AccountingModel, IReadOnlyCollection<PostingLineModel>, ApplyPostingJournalModel, IReadOnlyCollection<LetterHeadIdentificationModel>>, IAccountingTexts, IAccountingTextsBuilder, IAccountingRuleSetBuilder>
 {
-    #region Private variables
-
-    private readonly ICommonGateway _commonGateway;
-
-    #endregion
-
     #region Construcot
 
-    public AccountingFeature(IPermissionChecker permissionChecker, IAccountingGateway accountingGateway, ICommonGateway commonGateway, IStaticTextProvider staticTextProvider, IAccountingTextsBuilder accountingTextsBuilder, IAccountingRuleSetBuilder accountingRuleSetBuilder)
+    public AccountingFeature(IPermissionChecker permissionChecker, IAccountingGateway accountingGateway, IStaticTextProvider staticTextProvider, IAccountingTextsBuilder accountingTextsBuilder, IAccountingRuleSetBuilder accountingRuleSetBuilder)
         : base(permissionChecker, accountingGateway, staticTextProvider, accountingTextsBuilder, accountingRuleSetBuilder)
     {
-        _commonGateway = commonGateway;
     }
 
     #endregion
@@ -45,7 +37,7 @@ internal class AccountingFeature : AccountingIdentificationFeatureBase<Accountin
 
         await Task.WhenAll(getAccountingTask, getPostingLinesTask, getPostingJournalTask);
 
-        IReadOnlyCollection<LetterHeadIdentificationModel> letterHeadIdentificationModels = await ResolveLetterHeadsAsync(accountingModel!, request.SecurityContext, cancellationToken);
+        IReadOnlyCollection<LetterHeadIdentificationModel> letterHeadIdentificationModels = await ResolveLetterHeadsAsync(cancellationToken);
 
         return Tuple.Create(accountingModel!, postingLineModels, postingJournalModel!, letterHeadIdentificationModels);
     }
@@ -98,14 +90,9 @@ internal class AccountingFeature : AccountingIdentificationFeatureBase<Accountin
         };
     }
 
-    private async Task<IReadOnlyCollection<LetterHeadIdentificationModel>> ResolveLetterHeadsAsync(AccountingModel accountingModel, ISecurityContext securityContext, CancellationToken cancellationToken)
+    private async Task<IReadOnlyCollection<LetterHeadIdentificationModel>> ResolveLetterHeadsAsync(CancellationToken cancellationToken)
     {
-        if (PermissionChecker.HasCommonDataAccess(securityContext.User) == false)
-        {
-            return [accountingModel.LetterHead];
-        }
-
-        return (await _commonGateway.GetLetterHeadsAsync(cancellationToken))
+        return (await AccountingGateway.GetLetterHeadsAsync(cancellationToken))
             .Select(letterHeadModel => new LetterHeadIdentificationModel(letterHeadModel.Name, letterHeadModel.Number))
             .ToArray();
     }

@@ -64,9 +64,9 @@ namespace OSDevGrp.OSIntranet.Repositories.Tests.MicrosoftGraphRepository
                 createdContact.Address.PostalCode = "12345";
                 createdContact.Address.City = "Petersburg";
                 createdContact.Address.State = "TX";
-                createdContact.Birthday = new DateTime(1970, 7, 15);
                 createdContact.HomePhone = "+1 123 4444 5555";
                 createdContact.MailAddress = "albert.johnson@gmail.com";
+                createdContact.SetBirthday(new DateTime(1970, 7, 15));
                 IContact updatedContact = await sut.UpdateContactAsync(CreateToken(), createdContact);
 
                 Assert.That(updatedContact, Is.Not.Null);
@@ -76,9 +76,9 @@ namespace OSDevGrp.OSIntranet.Repositories.Tests.MicrosoftGraphRepository
                 updatedContact.Address.PostalCode = null;
                 updatedContact.Address.City = null;
                 updatedContact.Address.State = null;
-                updatedContact.Birthday = null;
                 updatedContact.HomePhone = null;
                 updatedContact.MailAddress = null;
+                updatedContact.SetBirthday(null);
                 updatedContact = await sut.UpdateContactAsync(CreateToken(), updatedContact);
 
                 Assert.That(updatedContact, Is.Not.Null);

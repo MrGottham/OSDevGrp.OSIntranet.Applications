@@ -12,12 +12,12 @@ internal static class FixtureExtensions
 {
     #region Methods
 
-    internal static IUserInfoModel CreateUserInfoModel(this Fixture fixture, Random? random = null, bool hasNameIdentifier = true, bool hasName = true, bool hasMailAddress = true, bool hasAccountingAccess = true, bool hasDefaultAccountingNumber = true, bool isAccountingAdministrator = true, bool isAccountingCreator = true, bool isAccountingModifier = true, bool isAccountingViewer = true, bool hasCommonDataAccess = true)
+    internal static IUserInfoModel CreateUserInfoModel(this Fixture fixture, Random? random = null, bool hasNameIdentifier = true, bool hasName = true, bool hasMailAddress = true, bool hasAccountingAccess = true, bool hasDefaultAccountingNumber = true, bool isAccountingAdministrator = true, bool isAccountingCreator = true, bool isAccountingModifier = true, bool isAccountingViewer = true, bool hasCommonDataAccess = true, bool hasContactsAccess = true, bool hasDefaultCountryCode = true)
     {
-        return fixture.CreateUserInfoModelMock(random, hasNameIdentifier, hasName, hasMailAddress, hasAccountingAccess, hasDefaultAccountingNumber, isAccountingAdministrator, isAccountingCreator, isAccountingModifier, isAccountingViewer, hasCommonDataAccess).Object;
+        return fixture.CreateUserInfoModelMock(random, hasNameIdentifier, hasName, hasMailAddress, hasAccountingAccess, hasDefaultAccountingNumber, isAccountingAdministrator, isAccountingCreator, isAccountingModifier, isAccountingViewer, hasCommonDataAccess, hasContactsAccess, hasDefaultCountryCode).Object;
     }
 
-    internal static Mock<IUserInfoModel> CreateUserInfoModelMock(this Fixture fixture, Random? random = null, bool hasNameIdentifier = true, bool hasName = true, bool hasMailAddress = true, bool hasAccountingAccess = true, bool hasDefaultAccountingNumber = true, bool isAccountingAdministrator = true, bool isAccountingCreator = true, bool isAccountingModifier = true, bool isAccountingViewer = true, bool hasCommonDataAccess = true)
+    internal static Mock<IUserInfoModel> CreateUserInfoModelMock(this Fixture fixture, Random? random = null, bool hasNameIdentifier = true, bool hasName = true, bool hasMailAddress = true, bool hasAccountingAccess = true, bool hasDefaultAccountingNumber = true, bool isAccountingAdministrator = true, bool isAccountingCreator = true, bool isAccountingModifier = true, bool isAccountingViewer = true, bool hasCommonDataAccess = true, bool hasContactsAccess = true, bool hasDefaultCountryCode = true)
     {
         Mock<IUserInfoModel> userInfoModelMock = new Mock<IUserInfoModel>();
         userInfoModelMock.Setup(m => m.NameIdentifier)
@@ -44,6 +44,10 @@ internal static class FixtureExtensions
             .Returns(hasAccountingAccess && isAccountingViewer);
         userInfoModelMock.Setup(m => m.ViewableAccountings)
             .Returns(hasAccountingAccess && isAccountingModifier ? fixture.CreateAccontingDictionary(random) : new Dictionary<int, string>());
+        userInfoModelMock.Setup(m => m.HasContactsAccess)
+            .Returns(hasContactsAccess);
+        userInfoModelMock.Setup(m => m.DefaultCountryCode)
+            .Returns(hasContactsAccess && hasDefaultCountryCode ? fixture.Create<string>() : null);
         return userInfoModelMock;
     }
 

@@ -6,7 +6,7 @@ internal class UserInfoModel : IUserInfoModel
 {
     #region Constructor
 
-    public UserInfoModel(string? nameIdentifier, string? name, string? mailAddress, bool hasAccountingAccess, int? defaultAccountingNumber, IReadOnlyDictionary<int, string> accountings, bool isAccountingAdministrator, bool isAccountingCreator, bool isAccountingModifier, IReadOnlyDictionary<int, string> modifiableAccountings, bool isAccountingViewer, IReadOnlyDictionary<int, string> viewableAccountings, bool hasCommonDataAccess)
+    public UserInfoModel(string? nameIdentifier, string? name, string? mailAddress, bool hasAccountingAccess, int? defaultAccountingNumber, IReadOnlyDictionary<int, string> accountings, bool isAccountingAdministrator, bool isAccountingCreator, bool isAccountingModifier, IReadOnlyDictionary<int, string> modifiableAccountings, bool isAccountingViewer, IReadOnlyDictionary<int, string> viewableAccountings, bool hasCommonDataAccess, bool hasContactsAccess, string? defaultCountryCode)
     {
         NameIdentifier = nameIdentifier;
         Name = name;
@@ -21,6 +21,8 @@ internal class UserInfoModel : IUserInfoModel
         IsAccountingViewer = isAccountingViewer;
         ViewableAccountings = viewableAccountings;
         HasCommonDataAccess = hasCommonDataAccess;
+        HasContactsAccess = hasContactsAccess;
+        DefaultCountryCode = defaultCountryCode;
     }
 
     #endregion
@@ -52,6 +54,10 @@ internal class UserInfoModel : IUserInfoModel
     public IReadOnlyDictionary<int, string> ViewableAccountings { get; }
 
     public bool HasCommonDataAccess { get; }
+
+    public bool HasContactsAccess { get; }
+
+    public string? DefaultCountryCode { get; }
 
     #endregion
 }

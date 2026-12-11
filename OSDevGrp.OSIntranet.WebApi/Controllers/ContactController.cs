@@ -175,9 +175,9 @@ namespace OSDevGrp.OSIntranet.WebApi.Controllers
             IGetContactWithBirthdayCollectionQuery query = CreateContactQuery<GetContactWithBirthdayCollectionQuery>(refreshableToken);
             query.BirthdayWithinDays = withinDays;
 
-            IEnumerable<IContact> contacts = await _queryBus.QueryAsync<IGetContactWithBirthdayCollectionQuery, IEnumerable<IContact>>(query);
+            IEnumerable<IContact> contactsWithUpcomingBirthday = await _queryBus.QueryAsync<IGetContactWithBirthdayCollectionQuery, IEnumerable<IContact>>(query);
 
-            return new OkObjectResult(ConvertContacts(contacts));
+            return new OkObjectResult(ConvertContacts(contactsWithUpcomingBirthday));
         }
 
         #endregion
