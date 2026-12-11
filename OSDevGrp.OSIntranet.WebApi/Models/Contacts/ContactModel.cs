@@ -36,9 +36,7 @@ public class ContactModel
     [RegularExpression(ValidationRegexPatterns.PhoneNumberRegexPattern)]
     public string MobilePhone { get; set; }
 
-    public DateTime? Birthday { get; set; }
-
-    public ushort? Age { get; set; }
+    public BirthdayModel Birthday { get; set; }
 
     public BirthdayModel UpcomingBirthday { get; set; }
 

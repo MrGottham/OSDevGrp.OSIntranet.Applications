@@ -5395,7 +5395,7 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
     public partial class BirthdayModel
     {
         [System.Text.Json.Serialization.JsonConstructor]
-        public BirthdayModel(int @age, DateTimeOffset @birthday)
+        public BirthdayModel(int @age, DateOnly @birthday)
         {
             this.Birthday = @birthday;
             this.Age = @age;
@@ -5403,10 +5403,10 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
 
         [System.Text.Json.Serialization.JsonPropertyName("birthday")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public DateTimeOffset Birthday { get; }
+        public DateOnly Birthday { get; }
 
         [System.Text.Json.Serialization.JsonPropertyName("age")]
-        [System.ComponentModel.DataAnnotations.Range(0, 65535)]
+        [System.ComponentModel.DataAnnotations.Range(0, 999)]
         public int Age { get; }
 
     }
@@ -5742,7 +5742,7 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
     public partial class ContactModel
     {
         [System.Text.Json.Serialization.JsonConstructor]
-        public ContactModel(string? @acquaintance, AddressModel @address, int? @age, DateTimeOffset? @birthday, CompanyModel? @company, ContactGroupModel @contactGroup, string @externalIdentifier, string? @homePhone, int @lendingLimit, string? @mailAddress, string? @mobilePhone, NameModel @name, PaymentTermModel @paymentTerm, string? @personalHomePage, string? @primaryPhone, string? @secondaryPhone, BirthdayModel? @upcomingBirthday)
+        public ContactModel(string? @acquaintance, AddressModel @address, BirthdayModel? @birthday, CompanyModel? @company, ContactGroupModel @contactGroup, string @externalIdentifier, string? @homePhone, int @lendingLimit, string? @mailAddress, string? @mobilePhone, NameModel @name, PaymentTermModel @paymentTerm, string? @personalHomePage, string? @primaryPhone, string? @secondaryPhone, BirthdayModel? @upcomingBirthday)
         {
             this.ExternalIdentifier = @externalIdentifier;
             this.Name = @name;
@@ -5752,7 +5752,6 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
             this.HomePhone = @homePhone;
             this.MobilePhone = @mobilePhone;
             this.Birthday = @birthday;
-            this.Age = @age;
             this.UpcomingBirthday = @upcomingBirthday;
             this.MailAddress = @mailAddress;
             this.Company = @company;
@@ -5797,10 +5796,7 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
         public string? MobilePhone { get; }
 
         [System.Text.Json.Serialization.JsonPropertyName("birthday")]
-        public DateTimeOffset? Birthday { get; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("age")]
-        public int? Age { get; }
+        public BirthdayModel? Birthday { get; }
 
         [System.Text.Json.Serialization.JsonPropertyName("upcomingBirthday")]
         public BirthdayModel? UpcomingBirthday { get; }

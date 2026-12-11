@@ -11,7 +11,7 @@ public class BirthdayModel
     public DateOnly Birthday { get; set; }
 
     [Required]
-    [Range(0, ushort.MaxValue)]
+    [Range(0, 999)]
     [JsonRequired]
     public ushort Age { get; set; }
 }

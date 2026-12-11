@@ -272,14 +272,63 @@ public class ConvertTests
 
     [Test]
     [Category("UnitTest")]
-    public void Convert_WhenConvertingContact_MapsBirthday()
+    public void Convert_WhenConvertingContact_MapsBirthdayDate()
     {
-        DateTime birthday = new(1980, 5, 17);
-        Mock<IContact> contact = _fixture.BuildContactMock(birthday: birthday);
+        Mock<IContact> contact = _fixture.BuildContactMock(birthday: new DateTime(1980, 5, 17));
 
         ContactModel result = CreateConverter().Convert<IContact, ContactModel>(contact.Object);
 
-        Assert.That(result.Birthday, Is.EqualTo(birthday));
+        Assert.That(result.Birthday.Birthday, Is.EqualTo(new DateOnly(1980, 5, 17)));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void Convert_WhenConvertingContact_MapsBirthdayAge()
+    {
+        Mock<IContact> contact = _fixture.BuildContactMock();
+        contact.Setup(m => m.Birthday).Returns(_fixture.BuildBirthdayMock(new DateOnly(1980, 5, 17), 40).Object);
+
+        ContactModel result = CreateConverter().Convert<IContact, ContactModel>(contact.Object);
+
+        Assert.That(result.Birthday.Age, Is.EqualTo(40));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void Convert_WhenConvertingContactWithoutBirthday_MapsBirthdayToNull()
+    {
+        Mock<IContact> contact = _fixture.BuildContactMock(hasBirthday: false);
+
+        ContactModel result = CreateConverter().Convert<IContact, ContactModel>(contact.Object);
+
+        Assert.That(result.Birthday, Is.Null);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void Convert_WhenSerializingContactWithBirthday_WritesBirthdayAsDateOnly()
+    {
+        JsonElement root = SerializeContactWithBirthday();
+
+        Assert.That(root.GetProperty("birthday").GetProperty("birthday").GetString(), Is.EqualTo("1980-05-17"));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void Convert_WhenSerializingContactWithBirthday_WritesAgeInsideBirthday()
+    {
+        JsonElement root = SerializeContactWithBirthday();
+
+        Assert.That(root.GetProperty("birthday").GetProperty("age").GetInt32(), Is.EqualTo(40));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void Convert_WhenSerializingContactWithBirthday_DoesNotWriteTopLevelAge()
+    {
+        JsonElement root = SerializeContactWithBirthday();
+
+        Assert.That(root.TryGetProperty("age", out _), Is.False);
     }
 
     [Test]
@@ -477,6 +526,17 @@ public class ConvertTests
         contact.Setup(m => m.Name).Returns(name);
 
         return contact.Object;
+    }
+
+    private JsonElement SerializeContactWithBirthday()
+    {
+        Mock<IContact> contact = _fixture.BuildContactMock();
+        contact.Setup(m => m.Birthday).Returns(_fixture.BuildBirthdayMock(new DateOnly(1980, 5, 17), 40).Object);
+        ContactModel result = CreateConverter().Convert<IContact, ContactModel>(contact.Object);
+
+        using JsonDocument document = JsonSerializer.SerializeToDocument(result, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+
+        return document.RootElement.Clone();
     }
 
     private static JsonElement SerializeCountryOfPostalCode(PostalCodeModel postalCodeModel)
