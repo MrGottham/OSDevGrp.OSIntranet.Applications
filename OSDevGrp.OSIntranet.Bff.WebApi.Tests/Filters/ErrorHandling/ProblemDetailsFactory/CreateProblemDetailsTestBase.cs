@@ -71,6 +71,9 @@ public abstract class CreateProblemDetailsTestBase
             case HttpStatusCode.Unauthorized:
                 return "Unauthorized";
 
+            case HttpStatusCode.NotFound:
+                return "Not Found";
+
             case HttpStatusCode.InternalServerError:
                 return "Internal Server Error";
 
@@ -85,6 +88,9 @@ public abstract class CreateProblemDetailsTestBase
         {
             case HttpStatusCode.Unauthorized:
                 return "You are not authorized to perform the requested operation.";
+
+            case HttpStatusCode.NotFound:
+                return "The requested resource was not found.";
 
             case HttpStatusCode.InternalServerError:
                 return "An internal server error occurred while processing your request.";

@@ -16,6 +16,7 @@ internal class ProblemDetailsFactory : IProblemDetailsFactory
     {
         {typeof(ServiceGatewayBadRequestException), (httpRequest, exception) => ToProblemDetails(httpRequest, HttpStatusCode.BadRequest, "Bad Request", exception.Message)},
         {typeof(ServiceGatewayUnauthorizedException), (httpRequest, _) => ToProblemDetails(httpRequest, HttpStatusCode.Unauthorized, "Unauthorized", "You are not authorized to perform the requested operation.")},
+        {typeof(ServiceGatewayNotFoundException), (httpRequest, _) => ToProblemDetails(httpRequest, HttpStatusCode.NotFound, "Not Found", "The requested resource was not found.")},
         {typeof(ServiceGatewayServerErrorException), (httpRequest, _) => ToProblemDetails(httpRequest)},
         {typeof(SchemaValidationException), (httpRequest, exception) => ToProblemDetails(httpRequest, HttpStatusCode.BadRequest, "Bad Request", exception.Message)},
         {typeof(VerificationFailedException), (httpRequest, exception) => ToProblemDetails(httpRequest, HttpStatusCode.BadRequest, "Bad Request", exception.Message)},

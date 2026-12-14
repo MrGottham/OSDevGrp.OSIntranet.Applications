@@ -65,6 +65,24 @@ public class CreateProblemDetailsTests : CreateProblemDetailsTestBase
 
     [Test]
     [Category("UnitTest")]
+    public void CreateProblemDetails_WhenCalledWithServiceGatewayNotFoundException_ReturnsExpectedProblemDeails()
+    {
+        IProblemDetailsFactory sut = CreateSut();
+
+        Uri requestUrl = CreateRequestUrl(_fixture!);
+        HttpRequest httpRequest = CreateHttpRequest(_fixture!, requestUrl: requestUrl);
+        ServiceGatewayNotFoundException exception = new ServiceGatewayNotFoundException(_fixture.Create<string>());
+        ProblemDetails problemDetails = sut.CreateProblemDetails(httpRequest, exception);
+
+        VerifyProblemDetails(problemDetails, 
+            HttpStatusCode.NotFound,
+            GetExpectedTitel(HttpStatusCode.NotFound), 
+            GetExpectedDetail(HttpStatusCode.NotFound), 
+            requestUrl);
+    }
+
+    [Test]
+    [Category("UnitTest")]
     public void CreateProblemDetails_WhenCalledWithServiceGatewayServerErrorException_ReturnsExpectedProblemDeails()
     {
         IProblemDetailsFactory sut = CreateSut();

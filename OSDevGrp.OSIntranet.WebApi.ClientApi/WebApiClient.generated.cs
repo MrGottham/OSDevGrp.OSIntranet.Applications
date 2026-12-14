@@ -349,13 +349,13 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
         System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string api_version, System.Threading.CancellationToken cancellationToken);
 
         /// <param name="api_version">API version (default: 1.0)</param>
-        /// <returns>OK</returns>
+        /// <returns>Success</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<ContactModel> ContactAsync(string externalIdentifier, string api_version);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <param name="api_version">API version (default: 1.0)</param>
-        /// <returns>OK</returns>
+        /// <returns>Success</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<ContactModel> ContactAsync(string externalIdentifier, string api_version, System.Threading.CancellationToken cancellationToken);
 
@@ -4001,7 +4001,7 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
         }
 
         /// <param name="api_version">API version (default: 1.0)</param>
-        /// <returns>OK</returns>
+        /// <returns>Success</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
         public virtual System.Threading.Tasks.Task<ContactModel> ContactAsync(string externalIdentifier, string api_version)
         {
@@ -4010,7 +4010,7 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <param name="api_version">API version (default: 1.0)</param>
-        /// <returns>OK</returns>
+        /// <returns>Success</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
         public virtual async System.Threading.Tasks.Task<ContactModel> ContactAsync(string externalIdentifier, string api_version, System.Threading.CancellationToken cancellationToken)
         {
@@ -4089,6 +4089,16 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
                         {
                             string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
                             throw new WebApiClientException("Forbidden", status_, responseText_, headers_, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new WebApiClientException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new WebApiClientException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 500)
@@ -6550,6 +6560,45 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
 
         [System.Runtime.Serialization.EnumMember(Value = @"ExpectedExpensesHaveAlreadyBeenReached")]
         ExpectedExpensesHaveAlreadyBeenReached = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProblemDetails
+    {
+        [System.Text.Json.Serialization.JsonConstructor]
+        public ProblemDetails(string? @detail, string? @instance, int? @status, string? @title, string? @type)
+        {
+            this.Type = @type;
+            this.Title = @title;
+            this.Status = @status;
+            this.Detail = @detail;
+            this.Instance = @instance;
+        }
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string? Type { get; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("title")]
+        public string? Title { get; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public int? Status { get; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("detail")]
+        public string? Detail { get; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("instance")]
+        public string? Instance { get; }
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 

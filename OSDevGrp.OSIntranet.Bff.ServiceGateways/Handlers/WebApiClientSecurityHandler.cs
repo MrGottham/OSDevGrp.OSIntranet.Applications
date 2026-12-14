@@ -64,6 +64,11 @@ internal class WebApiClientSecurityHandler : DelegatingHandler
             return new AuthenticationHeaderValue(securityContext.AccessToken.TokenType, securityContext.AccessToken.Token);
         }
 
+        if (requestUri.LocalPath.ToLower().StartsWith("/api/contact", StringComparison.InvariantCulture))
+        {
+            return new AuthenticationHeaderValue(securityContext.AccessToken.TokenType, securityContext.AccessToken.Token);
+        }
+
         return null;
     }
 

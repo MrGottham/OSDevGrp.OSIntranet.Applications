@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using OSDevGrp.OSIntranet.BusinessLogic.Contacts.Queries;
@@ -136,6 +137,7 @@ namespace OSDevGrp.OSIntranet.WebApi.Controllers
 
         [HttpGet("{externalIdentifier}")]
         [Authorize(Policy = Policies.ContactsFromExternalProviderPolicy)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ContactModel>> ContactAsync(
             [Required]
             [StringLength(256, MinimumLength = 1)]

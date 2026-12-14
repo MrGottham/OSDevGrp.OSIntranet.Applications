@@ -46,8 +46,8 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 
 #### BFF contacts
 
-* The interface named IContactServiceGateway has been added to OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces
-* The IContactServiceGateway exposes the following methods:
+* The interface named IContactGateway has been added to OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces
+* The IContactGateway exposes the following methods:
   * Task<IEnumerable<ContactModel>> GetContactsAsync(CancellationToken cancellationToken = default)
   * Task<ContactModel> GetContactAsync(string externalIdentifier, CancellationToken cancellationToken = default)
   * `GetUpcommingBirthdays(int withinDays, CancellationToken cancellationToken = default)` returns an asynchronous collection of the generated upstream birthday response model, retaining the contact data, upcoming calendar date, and age.
@@ -96,7 +96,7 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 * The class ContactsResponse exposes the get only propterty IReadOnlyCollection<ContactModel> Contacts initialized by the constructor
 * The internal class named ContactsFeature are created in the folder named Features/Queries/Contact/Contacts at OSDevGrp.OSIntranet.Bff.DomainServices
 * The ContactsFeature inherits from PageFeatureBase<ContactsRequest, ContactsResponse, object>
-* The ContactsFeature uses the GetContactsAsync at IContactServiceGateway to get all contacts
+* The ContactsFeature uses the GetContactsAsync at IContactGateway to get all contacts
 * The ContactsFeature defines the following static text keys at GetStaticTextSpecifications
   * Contacts
   * DisplayName
@@ -117,7 +117,7 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 * The class ContactResponse exposes the get only propterty ContactModel Contact initialized by the constructor
 * The internal class named ContactFeature are created in the folder named Features/Queries/Contact/Contact at OSDevGrp.OSIntranet.Bff.DomainServices
 * The ContactFeature inherits from PageFeatureBase<ContactRequest, ContactResponse, object>
-* The ContactFeature uses the GetContactAsync at IContactServiceGateway to get the contact requested with external identifier in the request
+* The ContactFeature uses the GetContactAsync at IContactGateway to get the contact requested with external identifier in the request
 * The ContactFeature defines the following static text keys at GetStaticTextSpecifications
   * Contacts
   * DisplayName
@@ -142,7 +142,7 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 * The class UpcommingBirthdaysResponse exposes the get only propterty IReadOnlyCollection<UpcommingBirthdayModel> Contacts initialized by the constructor
 * The internal class named UpcommingBirthdaysFeature are created in the folder named Features/Queries/Contact/UpcommingBirthdays at OSDevGrp.OSIntranet.Bff.DomainServices
 * The UpcommingBirthdaysFeature inherits from PageFeatureBase<UpcommingBirthdaysRequest, UpcommingBirthdaysResponse, object>
-* The UpcommingBirthdaysFeature uses the GetUpcommingBirthdays at IContactServiceGateway to get the contacts with upcomming birthdays within the number of days requested by the property in request
+* The UpcommingBirthdaysFeature uses the GetUpcommingBirthdays at IContactGateway to get the contacts with upcomming birthdays within the number of days requested by the property in request
 * The feature preserves upstream order and uses the upstream calculated birthday date and age without recomputing them or consulting a local clock.
 * Keep `ContactModel.Birthday` nullable for general contact responses, including companies and people without a recorded birthday. Before mapping a birthday result, `UpcommingBirthdaysFeature` checks that `Birthday` is present. If it is missing, skip the entry and log an upstream contract violation without logging contact details. Do not substitute a date; preserve the relative order of the remaining entries.
 * The UpcommingBirthdaysFeature implement logic to make an IValueDisplayer for the UpcommingBirthday for each retrieved contact base on the following:
