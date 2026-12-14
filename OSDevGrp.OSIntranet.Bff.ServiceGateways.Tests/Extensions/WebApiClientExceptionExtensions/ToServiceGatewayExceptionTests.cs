@@ -3,6 +3,7 @@ using NUnit.Framework;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Extensions;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces.Exceptions;
 using OSDevGrp.OSIntranet.WebApi.ClientApi;
+using System.Collections.Generic;
 using System.Net;
 
 namespace OSDevGrp.OSIntranet.Bff.ServiceGateways.Tests.Extensions.WebApiClientExceptionExtensions;
@@ -15,6 +16,7 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
 
     private const string UnauthorizedText = "You are not authorized to perform the requested operation.";
     private const string NotFoundText = "The requested resource was not found.";
+    private const string ForbiddenText = "You are not permitted to perform the requested operation.";
     private const string ServerErrorText = "An external server error has occurred.";
 
     #endregion
@@ -230,8 +232,40 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
 
     [Test]
     [Category("UnitTest")]
+    public void ToServiceGatewayException_WithNonGenericWebApiClientExceptionWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenException()
+    {
+        WebApiClientException webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden);
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result, Is.TypeOf<ServiceGatewayForbiddenException>());
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithNonGenericWebApiClientExceptionWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenExceptionWhereMessageIsEqualToSpecificForbiddenText()
+    {
+        WebApiClientException webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden, message: _fixture.Create<string>());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.Message, Is.EqualTo(ForbiddenText));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithNonGenericWebApiClientExceptionWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenExceptionWhereInnerExceptionIsEqualToWebApiClientException()
+    {
+        WebApiClientException webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden);
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.InnerException, Is.EqualTo(webApiClientException));
+    }
+
+    [Test]
+    [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithNonGenericWebApiClientExceptionWhereStatusCodeIsNotSupported_ThrowsNotSupportedException(HttpStatusCode statusCode)
@@ -246,7 +280,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithNonGenericWebApiClientExceptionWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWithSpecificMessage(HttpStatusCode statusCode)
@@ -261,7 +294,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithNonGenericWebApiClientExceptionWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWhereInnerExceptionIsNotNull(HttpStatusCode statusCode)
@@ -276,7 +308,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithNonGenericWebApiClientExceptionWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWhereInnerExceptionIsEqualToWebApiClientException(HttpStatusCode statusCode)
@@ -444,8 +475,62 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
 
     [Test]
     [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeEqualToNotFound_ReturnsServiceGatewayNotFoundException()
+    {
+        WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.NotFound, result: _fixture!.CreateErrorModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result, Is.TypeOf<ServiceGatewayNotFoundException>());
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeEqualToNotFound_ReturnsServiceGatewayNotFoundExceptionWhereMessageIsEqualToSpecificNotFoundText()
+    {
+        WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.NotFound, result: _fixture!.CreateErrorModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.Message, Does.StartWith(NotFoundText));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenException()
+    {
+        WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden, result: _fixture!.CreateErrorModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result, Is.TypeOf<ServiceGatewayForbiddenException>());
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenExceptionWhereMessageIsEqualToSpecificForbiddenTextAndNotFromErrorModel()
+    {
+        WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden, result: _fixture!.CreateErrorModel(errorMessage: _fixture.Create<string>()));
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.Message, Is.EqualTo(ForbiddenText));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenExceptionWhereInnerExceptionIsEqualToWebApiClientException()
+    {
+        WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden, result: _fixture!.CreateErrorModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.InnerException, Is.EqualTo(webApiClientException));
+    }
+
+    [Test]
+    [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeIsNotSupported_ThrowsNotSupportedException(HttpStatusCode statusCode)
@@ -460,7 +545,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWithSpecificMessage(HttpStatusCode statusCode)
@@ -475,7 +559,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWhereInnerExceptionIsNotNull(HttpStatusCode statusCode)
@@ -490,7 +573,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorModelWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWhereInnerExceptionIsEqualToWebApiClientException(HttpStatusCode statusCode)
@@ -659,8 +741,62 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
 
     [Test]
     [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeEqualToNotFound_ReturnsServiceGatewayNotFoundException()
+    {
+        WebApiClientException<ErrorResponseModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.NotFound, result: _fixture!.CreateErrorResponseModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result, Is.TypeOf<ServiceGatewayNotFoundException>());
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeEqualToNotFound_ReturnsServiceGatewayNotFoundExceptionWhereMessageIsEqualToSpecificNotFoundText()
+    {
+        WebApiClientException<ErrorResponseModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.NotFound, result: _fixture!.CreateErrorResponseModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.Message, Does.StartWith(NotFoundText));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenException()
+    {
+        WebApiClientException<ErrorResponseModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden, result: _fixture!.CreateErrorResponseModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result, Is.TypeOf<ServiceGatewayForbiddenException>());
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenExceptionWhereMessageIsEqualToSpecificForbiddenTextAndNotFromErrorResponseModel()
+    {
+        WebApiClientException<ErrorResponseModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden, result: _fixture!.CreateErrorResponseModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.Message, Is.EqualTo(ForbiddenText));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenExceptionWhereInnerExceptionIsEqualToWebApiClientException()
+    {
+        WebApiClientException<ErrorResponseModel> webApiClientException = _fixture!.CreateWebApiClientException(statusCode: (int) HttpStatusCode.Forbidden, result: _fixture!.CreateErrorResponseModel());
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.InnerException, Is.EqualTo(webApiClientException));
+    }
+
+    [Test]
+    [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeIsNotSupported_ThrowsNotSupportedException(HttpStatusCode statusCode)
@@ -675,7 +811,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWithSpecificMessage(HttpStatusCode statusCode)
@@ -690,7 +825,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWhereInnerExceptionIsNotNull(HttpStatusCode statusCode)
@@ -705,7 +839,6 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.PaymentRequired)]
-    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.MethodNotAllowed)]
     [TestCase(HttpStatusCode.NotAcceptable)]
     public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithErrorResponseModelWhereStatusCodeIsNotSupported_ThrowsNotSupportedExceptionWhereInnerExceptionIsEqualToWebApiClientException(HttpStatusCode statusCode)
@@ -851,4 +984,67 @@ public class ToServiceGatewayExceptionTests : ServiceGatewayTestBase
         Assert.That(result, Is.TypeOf<ServiceGatewayServerErrorException>());
         Assert.That(result.Message, Does.StartWith(ServerErrorText));
     }
+
+    #region ProblemDetails
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithProblemDetailsWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenExceptionWhereMessageIsEqualToSpecificForbiddenText()
+    {
+        WebApiClientException<ProblemDetails> webApiClientException = CreateProblemDetailsWebApiClientException(HttpStatusCode.Forbidden);
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result, Is.TypeOf<ServiceGatewayForbiddenException>());
+        Assert.That(result.Message, Is.EqualTo(ForbiddenText));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithProblemDetailsWhereStatusCodeEqualToForbidden_ReturnsServiceGatewayForbiddenExceptionWhereInnerExceptionIsEqualToWebApiClientException()
+    {
+        WebApiClientException<ProblemDetails> webApiClientException = CreateProblemDetailsWebApiClientException(HttpStatusCode.Forbidden);
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result.InnerException, Is.SameAs(webApiClientException));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithProblemDetailsWhereStatusCodeEqualToNotFound_ReturnsServiceGatewayNotFoundExceptionWhereMessageIsEqualToSpecificNotFoundText()
+    {
+        WebApiClientException<ProblemDetails> webApiClientException = CreateProblemDetailsWebApiClientException(HttpStatusCode.NotFound);
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result, Is.TypeOf<ServiceGatewayNotFoundException>());
+        Assert.That(result.Message, Is.EqualTo(NotFoundText));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void ToServiceGatewayException_WithGenericWebApiClientExceptionWithProblemDetailsWhereStatusCodeEqualToBadRequest_ReturnsServiceGatewayBadRequestExceptionWhereMessageStartsWithWebApiClientExceptionMessage()
+    {
+        string message = _fixture!.Create<string>();
+        WebApiClientException<ProblemDetails> webApiClientException = CreateProblemDetailsWebApiClientException(HttpStatusCode.BadRequest, message);
+
+        ServiceGatewayExceptionBase result = webApiClientException.ToServiceGatewayException();
+
+        Assert.That(result, Is.TypeOf<ServiceGatewayBadRequestException>());
+        Assert.That(result.Message, Does.StartWith(message));
+    }
+
+    private WebApiClientException<ProblemDetails> CreateProblemDetailsWebApiClientException(HttpStatusCode statusCode, string? message = null)
+    {
+        return new WebApiClientException<ProblemDetails>(
+            message ?? _fixture!.Create<string>(),
+            (int) statusCode,
+            _fixture!.Create<string>(),
+            new Dictionary<string, IEnumerable<string>>(),
+            _fixture!.Create<ProblemDetails>(),
+            null);
+    }
+
+    #endregion
 }

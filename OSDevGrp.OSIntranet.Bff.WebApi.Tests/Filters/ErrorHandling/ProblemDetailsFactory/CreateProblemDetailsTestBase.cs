@@ -71,6 +71,9 @@ public abstract class CreateProblemDetailsTestBase
             case HttpStatusCode.Unauthorized:
                 return "Unauthorized";
 
+            case HttpStatusCode.Forbidden:
+                return "Forbidden";
+
             case HttpStatusCode.NotFound:
                 return "Not Found";
 
@@ -88,6 +91,9 @@ public abstract class CreateProblemDetailsTestBase
         {
             case HttpStatusCode.Unauthorized:
                 return "You are not authorized to perform the requested operation.";
+
+            case HttpStatusCode.Forbidden:
+                return "You are not permitted to perform the requested operation.";
 
             case HttpStatusCode.NotFound:
                 return "The requested resource was not found.";
