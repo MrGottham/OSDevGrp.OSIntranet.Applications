@@ -159,6 +159,20 @@ internal class StaticTextProvider : IStaticTextProvider
         staticTexts.Add(StaticTextKey.AccountIsOverdrawn, "Kontoen med navnet **{0}** er i overtræk med **{1}**{2}{3}{4}: {5}");
         staticTexts.Add(StaticTextKey.ExpectedIncomeHasNotBeenReachedYet, "Budgetkontoen med navnet **{0}** har endnu ikke nået sit budgetterede mål på **{1}**{2}{3}{4}: {5}");
         staticTexts.Add(StaticTextKey.ExpectedExpensesHaveAlreadyBeenReached, "Budgetkontoen med navnet **{0}** har overskredet sit budgetterede mål på **{1}**.{2}{3}{4}: {5}");
+        staticTexts.Add(StaticTextKey.DisplayName, "Navn");
+        staticTexts.Add(StaticTextKey.GivenName, "Fornavn");
+        staticTexts.Add(StaticTextKey.MiddleName, "Mellemnavn(e)");
+        staticTexts.Add(StaticTextKey.Surname, "Efternavn");
+        staticTexts.Add(StaticTextKey.FullName, "Navn");
+        staticTexts.Add(StaticTextKey.PrimaryPhone, "Primær telefonnummer");
+        staticTexts.Add(StaticTextKey.SecondaryPhone, "Sekundær telefonnummer");
+        staticTexts.Add(StaticTextKey.HomePhone, "Telefonnummer (hjem)");
+        staticTexts.Add(StaticTextKey.MobilePhone, "Telefonnummer (mobil)");
+        staticTexts.Add(StaticTextKey.DateOfBirth, "Fødselsdato");
+        staticTexts.Add(StaticTextKey.UpcomingBirthday, "Fødselsdag");
+        staticTexts.Add(StaticTextKey.UpcomingBirthdays, "Fødselsdage");
+        staticTexts.Add(StaticTextKey.Age, "Alder");
+        staticTexts.Add(StaticTextKey.AgeAndYears, "{0} år");
         return staticTexts.AsReadOnly();
     }
 

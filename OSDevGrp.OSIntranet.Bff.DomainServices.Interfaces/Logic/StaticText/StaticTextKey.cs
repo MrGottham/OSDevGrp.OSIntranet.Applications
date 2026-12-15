@@ -130,5 +130,19 @@ public enum StaticTextKey
     ExpectedIncomeHasNotBeenReachedYet,
     ExpectedExpensesHaveAlreadyBeenReached,
     Contacts,
-    DefaultCountryCode
+    DefaultCountryCode,
+    DisplayName,
+    GivenName,
+    MiddleName,
+    Surname,
+    FullName,
+    PrimaryPhone,
+    SecondaryPhone,
+    HomePhone,
+    MobilePhone,
+    DateOfBirth,
+    UpcomingBirthday,
+    UpcomingBirthdays,
+    Age,
+    AgeAndYears
 }

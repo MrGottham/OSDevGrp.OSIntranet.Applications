@@ -11,7 +11,7 @@ using ContactGatewayImplementation = OSDevGrp.OSIntranet.Bff.ServiceGateways.Con
 namespace OSDevGrp.OSIntranet.Bff.ServiceGateways.Tests.ContactGateway;
 
 [TestFixture]
-public class GetUpcomingBirthdaysTests
+public class GetUpcomingBirthdaysAsyncTests
 {
     #region Private variables
 
@@ -32,12 +32,12 @@ public class GetUpcomingBirthdaysTests
 
     [Test]
     [Category("UnitTest")]
-    public async Task GetUpcomingBirthdays_WhenCalled_AssertWithbirthdaysAsyncWasCalledOnWebApiClientWithWithinDaysEqualToWithinDaysFromArguments()
+    public async Task GetUpcomingBirthdaysAsync_WhenCalled_AssertWithbirthdaysAsyncWasCalledOnWebApiClientWithWithinDaysEqualToWithinDaysFromArguments()
     {
         IContactGateway sut = CreateSut();
 
         int withinDays = _random!.Next(1, 365);
-        await sut.GetUpcomingBirthdays(withinDays);
+        await sut.GetUpcomingBirthdaysAsync(withinDays);
 
         _webApiClientMock!.Verify(m => m.WithbirthdaysAsync(
                 It.Is<int>(value => value == withinDays),
@@ -48,12 +48,12 @@ public class GetUpcomingBirthdaysTests
 
     [Test]
     [Category("UnitTest")]
-    public async Task GetUpcomingBirthdays_WhenCalled_AssertWithbirthdaysAsyncWasCalledOnWebApiClientWithCancellationTokenEqualToCancellationTokenFromArguments()
+    public async Task GetUpcomingBirthdaysAsync_WhenCalled_AssertWithbirthdaysAsyncWasCalledOnWebApiClientWithCancellationTokenEqualToCancellationTokenFromArguments()
     {
         IContactGateway sut = CreateSut();
 
         CancellationToken cancellationToken = CancellationToken.None;
-        await sut.GetUpcomingBirthdays(_random!.Next(1, 365), cancellationToken);
+        await sut.GetUpcomingBirthdaysAsync(_random!.Next(1, 365), cancellationToken);
 
         _webApiClientMock!.Verify(m => m.WithbirthdaysAsync(
                 It.IsAny<int>(),
@@ -64,36 +64,36 @@ public class GetUpcomingBirthdaysTests
 
     [Test]
     [Category("UnitTest")]
-    public async Task GetUpcomingBirthdays_WhenCalled_ReturnsContactsFromWebApiClient()
+    public async Task GetUpcomingBirthdaysAsync_WhenCalled_ReturnsContactsFromWebApiClient()
     {
         ICollection<ContactModel> contactModels = CreateContactModels();
         IContactGateway sut = CreateSut(contactModels: contactModels);
 
-        IEnumerable<ContactModel> result = await sut.GetUpcomingBirthdays(_random!.Next(1, 365));
+        IEnumerable<ContactModel> result = await sut.GetUpcomingBirthdaysAsync(_random!.Next(1, 365));
 
         Assert.That(result, Is.EqualTo(contactModels));
     }
 
     [Test]
     [Category("UnitTest")]
-    public async System.Threading.Tasks.Task GetUpcomingBirthdays_WhenWebApiClientThrowsNonGenericWebApiClientException_ThrowsServiceGatewayExceptionBase()
+    public async System.Threading.Tasks.Task GetUpcomingBirthdaysAsync_WhenWebApiClientThrowsNonGenericWebApiClientException_ThrowsServiceGatewayExceptionBase()
     {
         WebApiClientException webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.BadRequest);
         IContactGateway sut = CreateSut(exception: webApiClientException);
 
-        ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetUpcomingBirthdays(_random!.Next(1, 365))))!;
+        ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetUpcomingBirthdaysAsync(_random!.Next(1, 365))))!;
 
         Assert.That(result, Is.Not.Null);
     }
 
     [Test]
     [Category("UnitTest")]
-    public async System.Threading.Tasks.Task GetUpcomingBirthdays_WhenWebApiClientThrowsGenericWebApiClientExceptionWithErrorModel_ThrowsServiceGatewayExceptionBase()
+    public async System.Threading.Tasks.Task GetUpcomingBirthdaysAsync_WhenWebApiClientThrowsGenericWebApiClientExceptionWithErrorModel_ThrowsServiceGatewayExceptionBase()
     {
         WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.BadRequest, result: _fixture.CreateErrorModel());
         IContactGateway sut = CreateSut(exception: webApiClientException);
 
-        ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetUpcomingBirthdays(_random!.Next(1, 365))))!;
+        ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetUpcomingBirthdaysAsync(_random!.Next(1, 365))))!;
 
         Assert.That(result, Is.Not.Null);
     }

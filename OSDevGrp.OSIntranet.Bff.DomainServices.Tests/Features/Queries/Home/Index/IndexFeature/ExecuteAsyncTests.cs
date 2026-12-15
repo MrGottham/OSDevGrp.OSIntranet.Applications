@@ -198,6 +198,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [TestCase(StaticTextKey.FinancialManagement)]
     [TestCase(StaticTextKey.Accountings)]
     [TestCase(StaticTextKey.CreateNewAccounting)]
+    [TestCase(StaticTextKey.Contacts)]
     public async Task ExecuteAsync_WhenUserFromSecurityConextIsAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<IndexRequest, IndexResponse> sut = CreateSut();
@@ -239,6 +240,19 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
         IndexResponse result = await sut.ExecuteAsync(indexRequest);
 
         Assert.That(result.StaticTexts.ContainsKey(staticTextKey), Is.True);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ExecuteAsync_WhenUserFromSecurityConextIsNotAuthenticated_ReturnsIndexResponseWhereStaticTextsDoesNotContainContactsStaticTextKey()
+    {
+        IQueryFeature<IndexRequest, IndexResponse> sut = CreateSut();
+
+        ISecurityContext securityContext = CreateSecurityContext(_fixture!, withAuthenticatedUser: false);
+        IndexRequest indexRequest = CreateIndexRequest(securityContext: securityContext);
+        IndexResponse result = await sut.ExecuteAsync(indexRequest);
+
+        Assert.That(result.StaticTexts.ContainsKey(StaticTextKey.Contacts), Is.False);
     }
 
     private IQueryFeature<IndexRequest, IndexResponse> CreateSut(bool hasUserInfo = true, IUserInfoModel? userInfo = null, IBuildInfo? buildInfo = null)

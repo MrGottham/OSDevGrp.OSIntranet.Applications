@@ -49,7 +49,7 @@ internal class ContactGateway : ServiceGatewayBase, IContactGateway
         }
     }
 
-    public async Task<IEnumerable<ContactModel>> GetUpcomingBirthdays(int withinDays, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<ContactModel>> GetUpcomingBirthdaysAsync(int withinDays, CancellationToken cancellationToken = default)
     {
         try
         {

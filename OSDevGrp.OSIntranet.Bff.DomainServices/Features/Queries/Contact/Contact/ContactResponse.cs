@@ -1,0 +1,23 @@
+using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.StaticText;
+using OSDevGrp.OSIntranet.WebApi.ClientApi;
+
+namespace OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Contact.Contact;
+
+public class ContactResponse : PageResponseBase
+{
+    #region Constructor
+
+    public ContactResponse(ContactModel contact, IReadOnlyDictionary<StaticTextKey, string> staticTexts)
+        : base(staticTexts)
+    {
+        Contact = contact;
+    }
+
+    #endregion
+
+    #region Properties
+
+    public ContactModel Contact { get; }
+
+    #endregion
+}

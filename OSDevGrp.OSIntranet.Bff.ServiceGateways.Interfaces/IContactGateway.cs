@@ -8,5 +8,5 @@ public interface IContactGateway : IServiceGateway
 
     Task<ContactModel> GetContactAsync(string externalIdentifier, CancellationToken cancellationToken = default);
 
-    Task<IEnumerable<ContactModel>> GetUpcomingBirthdays(int withinDays, CancellationToken cancellationToken = default);
+    Task<IEnumerable<ContactModel>> GetUpcomingBirthdaysAsync(int withinDays, CancellationToken cancellationToken = default);
 }

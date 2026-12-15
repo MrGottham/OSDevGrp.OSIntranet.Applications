@@ -153,6 +153,20 @@ public class GetStaticTextAsyncTests
     [TestCase(StaticTextKey.AccountIsOverdrawn, "Kontoen med navnet **{0}** er i overtræk med **{1}**{2}{3}{4}: {5}", 6)]
     [TestCase(StaticTextKey.ExpectedIncomeHasNotBeenReachedYet, "Budgetkontoen med navnet **{0}** har endnu ikke nået sit budgetterede mål på **{1}**{2}{3}{4}: {5}", 6)]
     [TestCase(StaticTextKey.ExpectedExpensesHaveAlreadyBeenReached, "Budgetkontoen med navnet **{0}** har overskredet sit budgetterede mål på **{1}**.{2}{3}{4}: {5}", 6)]
+    [TestCase(StaticTextKey.DisplayName, "Navn", 0)]
+    [TestCase(StaticTextKey.GivenName, "Fornavn", 0)]
+    [TestCase(StaticTextKey.MiddleName, "Mellemnavn(e)", 0)]
+    [TestCase(StaticTextKey.Surname, "Efternavn", 0)]
+    [TestCase(StaticTextKey.FullName, "Navn", 0)]
+    [TestCase(StaticTextKey.PrimaryPhone, "Primær telefonnummer", 0)]
+    [TestCase(StaticTextKey.SecondaryPhone, "Sekundær telefonnummer", 0)]
+    [TestCase(StaticTextKey.HomePhone, "Telefonnummer (hjem)", 0)]
+    [TestCase(StaticTextKey.MobilePhone, "Telefonnummer (mobil)", 0)]
+    [TestCase(StaticTextKey.DateOfBirth, "Fødselsdato", 0)]
+    [TestCase(StaticTextKey.UpcomingBirthday, "Fødselsdag", 0)]
+    [TestCase(StaticTextKey.UpcomingBirthdays, "Fødselsdage", 0)]
+    [TestCase(StaticTextKey.Age, "Alder", 0)]
+    [TestCase(StaticTextKey.AgeAndYears, "{0} år", 1)]
     public async Task GetStaticTextAsync_WhenCalledWithSpecificStaticTextKey_ReturnsExpectedStaticText(StaticTextKey staticTextKey, string expectedStaticText, int numberOfArguments)
     {
         IStaticTextProvider sut = CreateSut();
