@@ -2,7 +2,7 @@
 
 ## Problem
 
-The accounting area builds its display values through the dynamic-text pattern: an `IDynamicTexts` model holds `IValueDisplayer` values, and an `IDynamicTextsBuilder` creates them from a model, a format provider, and static texts. The contact area does not. `UpcomingBirthdayEntry` exposes five `IValueDisplayer` properties, and `UpcomingBirthdaysFeature` builds them inline. The feature also owns the age-formatting helper, the date formatting, and the static-text lookups. The same birthday display logic would have to be copied into any future contact feature that shows birthdays.
+The accounting area builds its display values through the dynamic-text pattern: an `IDynamicTexts` model holds `IValueDisplayer` values, and an `IDynamicTextsBuilder` creates them from a model, a format provider, and static texts. `UpcomingBirthdaysFeature` instead builds the four birthday displayers inline. `ContactFeature` returns the raw contact and static texts but has no reusable birthday displayers. Unlike an upcoming birthday entry, a contact detail can have either or both birthday models missing.
 
 ## Relevant Codebase
 
@@ -12,49 +12,46 @@ The accounting area builds its display values through the dynamic-text pattern: 
 - Builders are registered explicitly in [ServiceCollectionExtensions.cs](../../OSDevGrp.OSIntranet.Bff.DomainServices/ServiceCollectionExtensions.cs) (lines 48–53), not by assembly scan.
 - The contact birthday logic is in [UpcomingBirthdaysFeature.cs](../../OSDevGrp.OSIntranet.Bff.DomainServices/Features/Queries/Contact/UpcomingBirthdays/UpcomingBirthdaysFeature.cs). It holds the `DateOfBirth`, `Age`, and `UpcomingBirthday` static-text specifications, the `D` date format, the `AgeAndYears` formatting helper, and the skip rule for missing birthdays and ages outside 0–999.
 - [UpcomingBirthdayEntry.cs](../../OSDevGrp.OSIntranet.Bff.DomainServices/Features/Queries/Contact/UpcomingBirthdays/UpcomingBirthdayEntry.cs) takes the contact plus four `IValueDisplayer` constructor arguments.
+- [ContactFeature.cs](../../OSDevGrp.OSIntranet.Bff.DomainServices/Features/Queries/Contact/Contact/ContactFeature.cs) returns the raw contact and static texts in [ContactResponse.cs](../../OSDevGrp.OSIntranet.Bff.DomainServices/Features/Queries/Contact/Contact/ContactResponse.cs).
 - The existing tests are in [UpcomingBirthdaysFeature/ExecuteAsyncTests.cs](../../OSDevGrp.OSIntranet.Bff.DomainServices.Tests/Features/Queries/Contact/UpcomingBirthdays/UpcomingBirthdaysFeature/ExecuteAsyncTests.cs). They assert the entry's displayer labels and values.
 
 ## Goal
 
-Move the contact birthday display logic into the dynamic-text pattern used by accounting. A `ContactTexts` model with an `IContactTextsBuilder` builds the labels and values. `UpcomingBirthdaysFeature` keeps fetching, filtering, and ordering, and it delegates display building to the builder. Behavior the React client sees stays the same.
+Share localized birthday displayers between upcoming birthday entries and contact detail through `IContactTexts` and `IContactTextsBuilder`. Contact detail can represent missing birthdays; the upcoming birthdays feature keeps its stricter eligibility rules. No HTTP contract or React behavior changes in this slice.
 
 ## Acceptance Criteria
 
-1. Add `IContactTexts : IDynamicTexts` and `IContactTextsBuilder : IDynamicTextsBuilder<ContactModel, IContactTexts>` to the `*.Interfaces` project, next to the accounting interfaces.
-2. Add `ContactTexts : DynamicTextsBase<ContactModel>` in `Logic/DynamicText`. It exposes `Birthday`, `BirthdayAge`, `UpcomingBirthday`, and `UpcomingBirthdayAge` as `IValueDisplayer`. Each is present only when the matching `BirthdayModel` is present.
-3. Add `ContactTextsBuilder : DynamicTextsBuilderBase<ContactModel, IContactTexts>`. It builds the four displayers from static texts with `GetValueDisplayerAsync`. Dates keep the long format (`"D"`). Ages use `AgeAndYears` per value, which moves out of `UpcomingBirthdaysFeature`.
+1. Add `IContactTexts : IDynamicTexts` and `IContactTextsBuilder : IDynamicTextsBuilder<ContactModel, IContactTexts>` to the `*.Interfaces` project, next to the accounting interfaces. `IContactTexts` exposes only `Birthday`, `BirthdayAge`, `UpcomingBirthday`, and `UpcomingBirthdayAge`, all typed `IValueDisplayer?`.
+2. Add `ContactTexts : DynamicTextsBase<ContactModel>, IContactTexts` in `Logic/DynamicText`. If `ContactModel.Birthday` is absent, `Birthday` and `BirthdayAge` are null. If `ContactModel.UpcomingBirthday` is absent, `UpcomingBirthday` and `UpcomingBirthdayAge` are null. The pairs are independent; the builder returns a non-null `IContactTexts` even when both pairs are absent. Do not invent dates or ages or fall back from one pair to the other.
+3. Add `ContactTextsBuilder : DynamicTextsBuilderBase<ContactModel, IContactTexts>`. Use `GetValueDisplayerAsync` to build displayers for each present pair from its own upstream date and age, without recalculating either. The date labels are `DateOfBirth` and `UpcomingBirthday`, respectively, and both date values use the request culture's long date format (`"D"`). Both age labels are `Age`; resolve `AgeAndYears` separately for each present age, passing that age as the sole formatting argument. `AgeAndYears` is a value template, not a key in either response's `StaticTexts` dictionary.
 4. Register `IContactTextsBuilder` and `ContactTextsBuilder` in `ServiceCollectionExtensions.cs` beside the accounting builders.
-5. `UpcomingBirthdayEntry` takes the contact and an `IContactTexts` instead of four `IValueDisplayer` arguments. Its public property names and their rendered values stay unchanged for existing consumers.
-6. `UpcomingBirthdaysFeature` no longer contains the date or age formatting helpers. It still fetches contacts, applies the skip rule, keeps the gateway order, and returns the `StaticTexts` dictionary with the same keys.
-7. Builder unit tests follow the existing accounting builder tests. They cover each displayer's label and value, including the Danish long date, `AgeAndYears` per value, and null cases. Each case is written once. The existing feature tests keep passing, with assertions changed only where the entry shape changed.
-8. `dotnet build OSDevGrp.OSIntranet.Applications.sln` succeeds. `dotnet test` with `--filter "FullyQualifiedName~Contact&Category=UnitTest"` on `Bff.DomainServices.Tests` passes.
+5. `UpcomingBirthdayEntry` takes the contact and an `IContactTexts` instead of four `IValueDisplayer` arguments. It still exposes the same four non-null displayer properties with the same names, labels, and rendered values; nullable displayers are part of the shared contract, not the emitted entry contract.
+6. `UpcomingBirthdaysFeature` calls the builder only after applying its existing skip rule: both birthday models must be present and both ages must be within 0–999 inclusive, using `ContactRuleSetSpecifications`. It skips invalid entries without logging, preserves relative gateway order, and returns the same `StaticTexts` keys. It no longer formats dates or ages.
+7. `ContactFeature` uses the same builder with the request format provider and cancellation token. `ContactResponse` exposes the resulting non-null `IContactTexts` alongside the existing raw `Contact`. Its `StaticTexts` dictionary retains all existing keys and adds `DateOfBirth`, `Age`, and `UpcomingBirthday`, even when birthday data is missing. A contact without birthday data is still returned normally, with null displayers for the missing pairs. The upcoming birthdays skip rule does not apply to contact detail.
+8. Builder tests cover all four labels and rendered values using Danish long dates and distinct current and upcoming ages. Exercise the parameterized Danish `AgeAndYears` template so missing arguments or swapped ages fail the test. Cover both models present, either model missing, and both missing. Upcoming birthday feature tests verify filtering before building, preserved order, and unchanged entry and static-text behavior. Contact detail feature tests verify that the built texts are returned alongside the raw contact and that `StaticTexts` includes the three birthday labels even for a contact with no birthday data. Keep detailed formatting checks in the builder tests rather than duplicating them in both feature suites.
+9. `dotnet build OSDevGrp.OSIntranet.Applications.sln` and `dotnet test OSDevGrp.OSIntranet.Bff.DomainServices.Tests/OSDevGrp.OSIntranet.Bff.DomainServices.Tests.csproj --filter "FullyQualifiedName~Contact&Category=UnitTest"` succeed.
 
 ## Scope
 
 ### In scope
 
 - Contact birthday display values: `ContactTexts`, `ContactTextsBuilder`, their interfaces, and registration.
-- Refactoring `UpcomingBirthdayEntry` and `UpcomingBirthdaysFeature` to use them.
+- Using the shared builder in `UpcomingBirthdaysFeature` and `ContactFeature`, and exposing its results through `UpcomingBirthdayEntry` and `ContactResponse`.
 
 ### Out of scope
 
-- `ContactFeature` and `ContactsFeature`. They return static-text dictionaries, not displayers. Moving them is a later decision.
-- Changes to the upstream Web API, the generated client, or the React frontend.
-- Changing the skip rule or the static-text keys.
+- `ContactsFeature` and displayers for non-birthday fields.
+- Changes to BFF HTTP endpoints or DTOs, the upstream Web API, the generated client, or the React frontend.
+- Changing the upcoming birthdays skip rule or its response static-text keys.
 
 ## Dependencies and Risks
 
-- The contacts PRD (`tasks/2026-12-11-expose-bff-contacts`) defines the upcoming birthdays feature. This PRD changes its internal structure, so that PRD's endpoint behavior must stay the same.
-- Changing the `UpcomingBirthdayEntry` constructor affects every caller. Check the BFF Web API for mapping code that reads the entry's properties.
-- Moving age formatting into the builder must keep the per-entry `AgeAndYears` call. Using the per-response specification would throw `FormatException`, because `"{0} år"` needs one argument.
+- This slice provides birthday displayers in the BFF domain-service responses only; it does not change HTTP responses. The [BFF contacts PRD](../2026-12-11-expose-bff-contacts/PRD.md) owns mapping those displayers to DTOs and defining and testing the serialized HTTP contract.
+- **Constructor compatibility:** The only current in-repository construction sites are `UpcomingBirthdaysFeature` and `ContactFeature`, respectively. Update both in the same slice and check for new callers before changing the constructors. Preserve existing readable properties and their semantics; use the solution build to catch stale constructor calls and the feature tests to verify the response behavior.
+- **Parameterized age formatting:** Resolving `AgeAndYears` as a response-wide label would omit the argument required by `"{0} år"` and can throw `FormatException`. Keep `Age` as the response label and resolve `AgeAndYears` only in the builder for each present age. AC8 guards against missing formatting arguments and reuse of the wrong age.
 
 ## Delivery
 
-- Build the solution, then run the focused `Contact` unit tests from AC8.
+- Deliver the builder, both feature integrations, and regression tests in one reviewable slice.
+- Build the solution, then run the focused `Contact` unit tests from AC9.
 - Add a diary entry under `docs/diary/` when the work is complete.
-
-## Open Questions
-
-1. Scope: is birthday only enough (this PRD), or should `ContactFeature` and `ContactsFeature` also move to displayers?
-2. Where should the skip rule live: in `ContactTextsBuilder`, which would return null for an invalid contact, or in the feature as today?
-3. Naming: `IContactTexts` and `IContactTextsBuilder`, or something more specific such as `IContactBirthdayTexts`?
