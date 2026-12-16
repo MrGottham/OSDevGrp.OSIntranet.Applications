@@ -320,6 +320,27 @@ public static class FixtureExtensions
             fixture.CreateBalanceInfoValuesModel());
     }
 
+    public static ContactModel CreateContactModel(this Fixture fixture, BirthdayModel? birthday = null, BirthdayModel? upcomingBirthday = null)
+    {
+        return new ContactModel(
+            acquaintance: fixture.Create<string>(),
+            address: fixture.Create<AddressModel>(),
+            birthday: birthday,
+            company: fixture.Create<CompanyModel>(),
+            contactGroup: fixture.Create<ContactGroupModel>(),
+            externalIdentifier: fixture.Create<string>(),
+            homePhone: fixture.Create<string>(),
+            lendingLimit: fixture.Create<int>(),
+            mailAddress: fixture.Create<string>(),
+            mobilePhone: fixture.Create<string>(),
+            name: fixture.Create<NameModel>(),
+            paymentTerm: fixture.Create<PaymentTermModel>(),
+            personalHomePage: fixture.Create<string>(),
+            primaryPhone: fixture.Create<string>(),
+            secondaryPhone: fixture.Create<string>(),
+            upcomingBirthday: upcomingBirthday);
+    }
+
     public static BalanceInfoModel[] CreateBalanceInfoModels(this Fixture fixture, Random random)
     {
         return [];

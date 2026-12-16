@@ -78,6 +78,7 @@ public static class ServiceCollectionExtensions
             .AddTransient<IPostingJournalRuleSetBuilder, PostingJournalRuleSetBuilder>()
             .AddTransient<ILetterHeadNumberRuleSetBuilder, LetterHeadNumberRuleSetBuilder>()
             .AddTransient<IEmptyRuleSetBuilder, EmptyRuleSetBuilder>()
+            .AddTransient<IContactTextsBuilder, ContactTextsBuilder>()
             .AddFeatures(featureSetupOptions => featureSetupOptions.AddPipelineExtensions(GetPipelineExtensions()), typeof(ServiceCollectionExtensions).Assembly);
     }
 

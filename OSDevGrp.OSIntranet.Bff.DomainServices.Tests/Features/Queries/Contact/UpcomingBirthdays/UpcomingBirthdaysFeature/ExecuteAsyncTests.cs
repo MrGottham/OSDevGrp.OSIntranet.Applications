@@ -3,8 +3,10 @@ using Moq;
 using NUnit.Framework;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Contact.UpcomingBirthdays;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Cqs;
+using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.DynamicText;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.StaticText;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Security;
+using OSDevGrp.OSIntranet.Bff.DomainServices.Tests.Logic.DynamicText.ContactTextsBuilder;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Tests.Logic.StaticText.StaticTextProvider;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Tests.Security.UserHelper;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces;
@@ -22,6 +24,7 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
     private Mock<IPermissionChecker>? _permissionCheckerMock;
     private Mock<IContactGateway>? _contactGatewayMock;
     private Mock<IStaticTextProvider>? _staticTextProviderMock;
+    private Mock<IContactTextsBuilder>? _contactTextsBuilderMock;
     private Fixture? _fixture;
 
     #endregion
@@ -32,6 +35,7 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
         _permissionCheckerMock = new Mock<IPermissionChecker>();
         _contactGatewayMock = new Mock<IContactGateway>();
         _staticTextProviderMock = new Mock<IStaticTextProvider>();
+        _contactTextsBuilderMock = new Mock<IContactTextsBuilder>();
         _fixture = new Fixture();
         _fixture.Customize<DateOnly>(composer => composer.FromFactory(() => DateOnly.FromDateTime(DateTime.Today)));
     }
@@ -81,8 +85,8 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
     public async Task ExecuteAsync_WhenContactHasNoBirthdayOrNoUpcomingBirthday_SkipsContact()
     {
         BirthdayModel birthdayModel = new BirthdayModel(20, DateOnly.FromDateTime(DateTime.Today));
-        ContactModel withoutBirthday = CreateContactModel(_fixture!, null, birthdayModel);
-        ContactModel withoutUpcomingBirthday = CreateContactModel(_fixture!, birthdayModel, null);
+        ContactModel withoutBirthday = _fixture!.CreateContactModel(null, birthdayModel);
+        ContactModel withoutUpcomingBirthday = _fixture!.CreateContactModel(birthdayModel, null);
         IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([withoutBirthday, withoutUpcomingBirthday]);
 
         UpcomingBirthdaysResponse result = await sut.ExecuteAsync(CreateUpcomingBirthdaysRequest(_fixture!));
@@ -104,48 +108,78 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenCalledWithDanishCulture_ReturnsDisplayersWithDanishLongDates()
+    public async Task ExecuteAsync_WhenCalled_ReturnsEntryWhereBirthdayIsFromContactTextsBuilder()
     {
-        CultureInfo culture = new CultureInfo("da-DK");
-        DateOnly birthday = new DateOnly(1980, 3, 15);
-        DateOnly upcomingBirthday = new DateOnly(2026, 3, 15);
-        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([CreateContactModel(_fixture!, birthday, 46, upcomingBirthday, 46)]);
+        IValueDisplayer birthday = new Mock<IValueDisplayer>().Object;
+        IContactTexts contactTexts = ContactTextsBuilderMockExtensions.CreateContactTexts(birthday: birthday);
+        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([CreateContactModel(_fixture!, 30, 31)], contactTexts);
 
-        UpcomingBirthdaysResponse result = await sut.ExecuteAsync(new UpcomingBirthdaysRequest(Guid.NewGuid(), culture, _fixture!.CreateSecurityContext(), 30));
+        UpcomingBirthdaysResponse result = await sut.ExecuteAsync(CreateUpcomingBirthdaysRequest(_fixture!));
 
-        UpcomingBirthdayEntry entry = result.UpcomingBirthdays.Single();
-        Assert.That(entry.Birthday.Value, Is.EqualTo(birthday.ToString("D", culture)));
-        Assert.That(entry.UpcomingBirthday.Value, Is.EqualTo(upcomingBirthday.ToString("D", culture)));
+        Assert.That(result.UpcomingBirthdays.Single().Birthday, Is.SameAs(birthday));
     }
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenCalled_ReturnsEntryWithAgeFormattedFromAgeAndYearsStaticText()
+    public async Task ExecuteAsync_WhenCalled_ReturnsEntryWhereAgeIsFromContactTextsBuilder()
     {
-        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([CreateContactModel(_fixture!, 42, 43)]);
-        _staticTextProviderMock!.Setup(m => m.GetStaticTextAsync(StaticTextKey.AgeAndYears, It.IsAny<IEnumerable<object>>(), It.IsAny<IFormatProvider>(), It.IsAny<CancellationToken>()))
-            .Returns<StaticTextKey, IEnumerable<object>, IFormatProvider, CancellationToken>((_, arguments, formatProvider, _) => Task.FromResult(string.Format(formatProvider, "{0} år", arguments.ToArray())));
+        IValueDisplayer age = new Mock<IValueDisplayer>().Object;
+        IContactTexts contactTexts = ContactTextsBuilderMockExtensions.CreateContactTexts(age: age);
+        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([CreateContactModel(_fixture!, 30, 31)], contactTexts);
 
         UpcomingBirthdaysResponse result = await sut.ExecuteAsync(CreateUpcomingBirthdaysRequest(_fixture!));
 
-        UpcomingBirthdayEntry entry = result.UpcomingBirthdays.Single();
-        Assert.That(entry.BirthdayAge.Value, Is.EqualTo("42 år"));
-        Assert.That(entry.UpcomingBirthdayAge.Value, Is.EqualTo("43 år"));
+        Assert.That(result.UpcomingBirthdays.Single().Age, Is.SameAs(age));
     }
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenCalled_ReturnsEntryWithLabelsFromStaticTexts()
+    public async Task ExecuteAsync_WhenCalled_ReturnsEntryWhereUpcomingBirthdayIsFromContactTextsBuilder()
     {
-        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([CreateContactModel(_fixture!, 30, 31)]);
+        IValueDisplayer upcomingBirthday = new Mock<IValueDisplayer>().Object;
+        IContactTexts contactTexts = ContactTextsBuilderMockExtensions.CreateContactTexts(upcomingBirthday: upcomingBirthday);
+        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([CreateContactModel(_fixture!, 30, 31)], contactTexts);
 
         UpcomingBirthdaysResponse result = await sut.ExecuteAsync(CreateUpcomingBirthdaysRequest(_fixture!));
 
-        UpcomingBirthdayEntry entry = result.UpcomingBirthdays.Single();
-        Assert.That(entry.Birthday.Label, Is.EqualTo(result.StaticTexts[StaticTextKey.DateOfBirth]));
-        Assert.That(entry.BirthdayAge.Label, Is.EqualTo(result.StaticTexts[StaticTextKey.Age]));
-        Assert.That(entry.UpcomingBirthday.Label, Is.EqualTo(result.StaticTexts[StaticTextKey.UpcomingBirthday]));
-        Assert.That(entry.UpcomingBirthdayAge.Label, Is.EqualTo(result.StaticTexts[StaticTextKey.Age]));
+        Assert.That(result.UpcomingBirthdays.Single().UpcomingBirthday, Is.SameAs(upcomingBirthday));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ExecuteAsync_WhenCalled_ReturnsEntryWhereUpcomingAgeIsFromContactTextsBuilder()
+    {
+        IValueDisplayer upcomingAge = new Mock<IValueDisplayer>().Object;
+        IContactTexts contactTexts = ContactTextsBuilderMockExtensions.CreateContactTexts(upcomingAge: upcomingAge);
+        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([CreateContactModel(_fixture!, 30, 31)], contactTexts);
+
+        UpcomingBirthdaysResponse result = await sut.ExecuteAsync(CreateUpcomingBirthdaysRequest(_fixture!));
+
+        Assert.That(result.UpcomingBirthdays.Single().UpcomingAge, Is.SameAs(upcomingAge));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ExecuteAsync_WhenCalled_AssertBuildAsyncWasCalledOnContactTextsBuilderWithContactAndFormatProvider()
+    {
+        ContactModel contact = CreateContactModel(_fixture!, 30, 31);
+        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([contact]);
+        UpcomingBirthdaysRequest request = new UpcomingBirthdaysRequest(Guid.NewGuid(), new CultureInfo("da-DK"), _fixture!.CreateSecurityContext(), 30);
+
+        await sut.ExecuteAsync(request);
+
+        _contactTextsBuilderMock!.Verify(m => m.BuildAsync(contact, request.FormatProvider, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ExecuteAsync_WhenContactIsSkipped_AssertBuildAsyncWasNotCalledOnContactTextsBuilder()
+    {
+        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([CreateContactModel(_fixture!, -1, 10)]);
+
+        await sut.ExecuteAsync(CreateUpcomingBirthdaysRequest(_fixture!));
+
+        _contactTextsBuilderMock!.Verify(m => m.BuildAsync(It.IsAny<ContactModel>(), It.IsAny<IFormatProvider>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Test]
@@ -182,36 +216,10 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
     private static ContactModel CreateContactModel(Fixture fixture, int age, int upcomingAge)
     {
         DateOnly today = DateOnly.FromDateTime(DateTime.Today);
-        return CreateContactModel(fixture, new BirthdayModel(age, today), new BirthdayModel(upcomingAge, today));
+        return fixture.CreateContactModel(new BirthdayModel(age, today), new BirthdayModel(upcomingAge, today));
     }
 
-    private static ContactModel CreateContactModel(Fixture fixture, DateOnly birthday, int age, DateOnly upcomingBirthday, int upcomingAge)
-    {
-        return CreateContactModel(fixture, new BirthdayModel(age, birthday), new BirthdayModel(upcomingAge, upcomingBirthday));
-    }
-
-    private static ContactModel CreateContactModel(Fixture fixture, BirthdayModel? birthday, BirthdayModel? upcomingBirthday)
-    {
-        return new ContactModel(
-            acquaintance: fixture.Create<string>(),
-            address: fixture.Create<AddressModel>(),
-            birthday: birthday,
-            company: fixture.Create<CompanyModel>(),
-            contactGroup: fixture.Create<ContactGroupModel>(),
-            externalIdentifier: fixture.Create<string>(),
-            homePhone: fixture.Create<string>(),
-            lendingLimit: fixture.Create<int>(),
-            mailAddress: fixture.Create<string>(),
-            mobilePhone: fixture.Create<string>(),
-            name: fixture.Create<NameModel>(),
-            paymentTerm: fixture.Create<PaymentTermModel>(),
-            personalHomePage: fixture.Create<string>(),
-            primaryPhone: fixture.Create<string>(),
-            secondaryPhone: fixture.Create<string>(),
-            upcomingBirthday: upcomingBirthday);
-    }
-
-    private IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> CreateSut(IEnumerable<ContactModel> contactModels)
+    private IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> CreateSut(IEnumerable<ContactModel> contactModels, IContactTexts? contactTexts = null)
     {
         _permissionCheckerMock!.Setup(_fixture!);
 
@@ -219,7 +227,8 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
             .Returns(Task.FromResult(contactModels));
 
         _staticTextProviderMock!.Setup(_fixture!);
+        _contactTextsBuilderMock!.Setup(contactTexts);
 
-        return new DomainServices.Features.Queries.Contact.UpcomingBirthdays.UpcomingBirthdaysFeature(_permissionCheckerMock!.Object, _contactGatewayMock!.Object, _staticTextProviderMock!.Object);
+        return new DomainServices.Features.Queries.Contact.UpcomingBirthdays.UpcomingBirthdaysFeature(_permissionCheckerMock!.Object, _contactGatewayMock!.Object, _staticTextProviderMock!.Object, _contactTextsBuilderMock!.Object);
     }
 }

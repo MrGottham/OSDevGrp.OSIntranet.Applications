@@ -2,7 +2,6 @@ using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.DynamicText;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.StaticText;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.Validation;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Security;
-using OSDevGrp.OSIntranet.Bff.DomainServices.Logic.DynamicText;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Logic.StaticText;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces;
 using OSDevGrp.OSIntranet.WebApi.ClientApi;
@@ -14,17 +13,17 @@ internal class UpcomingBirthdaysFeature : ExternalContactProviderFeatureBase<Upc
     #region Private variables
 
     private readonly IContactGateway _contactGateway;
-    private readonly IStaticTextProvider _staticTextProvider;
+    private readonly IContactTextsBuilder _contactTextsBuilder;
 
     #endregion
 
     #region Constructor
 
-    public UpcomingBirthdaysFeature(IPermissionChecker permissionChecker, IContactGateway contactGateway, IStaticTextProvider staticTextProvider)
+    public UpcomingBirthdaysFeature(IPermissionChecker permissionChecker, IContactGateway contactGateway, IStaticTextProvider staticTextProvider, IContactTextsBuilder contactTextsBuilder)
         : base(permissionChecker, staticTextProvider)
     {
         _contactGateway = contactGateway;
-        _staticTextProvider = staticTextProvider;
+        _contactTextsBuilder = contactTextsBuilder;
     }
 
     #endregion
@@ -46,13 +45,8 @@ internal class UpcomingBirthdaysFeature : ExternalContactProviderFeatureBase<Upc
                 continue;
             }
 
-            IFormatProvider formatProvider = request.FormatProvider;
-            upcomingBirthdays.Add(new UpcomingBirthdayEntry(
-                contact,
-                new ValueDisplayer<DateOnly>(staticTexts[StaticTextKey.DateOfBirth], contact.Birthday!.Birthday, formatProvider, (value, fp) => value.ToString("D", fp)),
-                await CreateAgeDisplayerAsync(staticTexts[StaticTextKey.Age], contact.Birthday!.Age, formatProvider, cancellationToken),
-                new ValueDisplayer<DateOnly>(staticTexts[StaticTextKey.UpcomingBirthday], contact.UpcomingBirthday!.Birthday, formatProvider, (value, fp) => value.ToString("D", fp)),
-                await CreateAgeDisplayerAsync(staticTexts[StaticTextKey.Age], contact.UpcomingBirthday!.Age, formatProvider, cancellationToken)));
+            IContactTexts contactTexts = await _contactTextsBuilder.BuildAsync(contact, request.FormatProvider, cancellationToken);
+            upcomingBirthdays.Add(new UpcomingBirthdayEntry(contact, contactTexts));
         }
 
         return new UpcomingBirthdaysResponse(upcomingBirthdays, staticTexts);
@@ -79,12 +73,6 @@ internal class UpcomingBirthdaysFeature : ExternalContactProviderFeatureBase<Upc
     private static bool IsValidAge(int age)
     {
         return age is >= ContactRuleSetSpecifications.AgeMinimumValue and <= ContactRuleSetSpecifications.AgeMaximumValue;
-    }
-
-    private async Task<IValueDisplayer> CreateAgeDisplayerAsync(string label, int age, IFormatProvider formatProvider, CancellationToken cancellationToken)
-    {
-        string ageText = await _staticTextProvider.GetStaticTextAsync(StaticTextKey.AgeAndYears, [age], formatProvider, cancellationToken);
-        return new ValueDisplayer<string>(label, ageText, formatProvider, (value, _) => value);
     }
 
     #endregion

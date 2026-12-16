@@ -7,13 +7,15 @@ public class UpcomingBirthdayEntry
 {
     #region Constructor
 
-    public UpcomingBirthdayEntry(ContactModel contact, IValueDisplayer birthday, IValueDisplayer birthdayAge, IValueDisplayer upcomingBirthday, IValueDisplayer upcomingBirthdayAge)
+    public UpcomingBirthdayEntry(ContactModel contact, IContactTexts contactTexts)
     {
+        ArgumentNullException.ThrowIfNull(contactTexts);
+
         Contact = contact;
-        Birthday = birthday;
-        BirthdayAge = birthdayAge;
-        UpcomingBirthday = upcomingBirthday;
-        UpcomingBirthdayAge = upcomingBirthdayAge;
+        Birthday = contactTexts.Birthday ?? throw new ArgumentNullException(nameof(contactTexts), "The birthday texts are missing.");
+        Age = contactTexts.Age ?? throw new ArgumentNullException(nameof(contactTexts), "The age texts are missing.");
+        UpcomingBirthday = contactTexts.UpcomingBirthday ?? throw new ArgumentNullException(nameof(contactTexts), "The upcoming birthday texts are missing.");
+        UpcomingAge = contactTexts.UpcomingAge ?? throw new ArgumentNullException(nameof(contactTexts), "The upcoming age texts are missing.");
     }
 
     #endregion
@@ -24,11 +26,11 @@ public class UpcomingBirthdayEntry
 
     public IValueDisplayer Birthday { get; }
 
-    public IValueDisplayer BirthdayAge { get; }
+    public IValueDisplayer Age { get; }
 
     public IValueDisplayer UpcomingBirthday { get; }
 
-    public IValueDisplayer UpcomingBirthdayAge { get; }
+    public IValueDisplayer UpcomingAge { get; }
 
     #endregion
 }
