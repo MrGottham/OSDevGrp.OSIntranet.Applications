@@ -54,7 +54,7 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 * The gateway uses the existing generated `IWebApiClient`: `ContactAllAsync` (or its `ContactsAsync` alias), `ContactAsync`, and `WithbirthdaysAsync`.
 * The existing `WebApiClientSecurityHandler` forwards the current user's bearer token to upstream contact routes, as it does for accounting and common routes.
 * Add `ServiceGatewayNotFoundException` to `OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces/Exceptions`, following the `ServiceGatewayBadRequestException` pattern and preserving the original exception as the inner exception.
-* `WebApiClientExceptionExtensions` translates upstream 404 to `ServiceGatewayNotFoundException` only when the caller opts in. Only contact detail opts in. Preserve the existing mappings for other statuses and the existing unsupported-status behavior for 404 when callers do not opt in, including accounting.
+* `WebApiClientExceptionExtensions` translates upstream 404 to `ServiceGatewayNotFoundException` for all callers, including accounting. Preserve the existing mappings for other statuses.
 * Gateway tests follow the `AccountingGateway` pattern and cover client calls, error translation, and bearer-token forwarding without requiring a live Microsoft Graph token.
 * The IStaticTextProvider at OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces exposes the following static text keys:
   * DisplayName
@@ -286,6 +286,6 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 * The `withinDays` query parameter must be explicitly supplied as an integer. Apply `[Range(0, 365)]` for the inclusive bounds. Missing, malformed, or out-of-range values return 400 ProblemDetails.
 * The birthday action returns `UpcommingBirthdaysResponseDto` as `application/json` on success and follows `AccountingController` ProblemDetails conventions for other errors.
 * BFF controller tests cover the response shapes, the unknown-contact 404, and birthday query validation.
-* Error-handling tests verify opt-in 404 translation, unchanged default 404 behavior, and the factory's 404 ProblemDetails without upstream error details.
+* Error-handling tests verify 404 translation to `ServiceGatewayNotFoundException` and the factory's 404 ProblemDetails without upstream error details.
 * Test methods only test one thing
 * **OUT-OF-SCOPE**: Don't make automated tests for the React application as we test this manually
