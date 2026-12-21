@@ -97,6 +97,18 @@ public class GetContactAsyncTests
 
     [Test]
     [Category("UnitTest")]
+    public async System.Threading.Tasks.Task GetContactAsync_WhenWebApiClientThrowsWebApiClientExceptionWithForbidden_ThrowsServiceGatewayForbiddenException()
+    {
+        WebApiClientException webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.Forbidden);
+        IContactGateway sut = CreateSut(exception: webApiClientException);
+
+        ServiceGatewayForbiddenException? result = await Assert.ThrowsAsync<ServiceGatewayForbiddenException>(async () => await sut.GetContactAsync(_fixture.Create<string>()));
+
+        Assert.That(result!.InnerException, Is.SameAs(webApiClientException));
+    }
+
+    [Test]
+    [Category("UnitTest")]
     public void AddServiceGateways_WhenCalled_RegistersContactGateway()
     {
         IServiceCollection services = new ServiceCollection();
