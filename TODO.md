@@ -253,17 +253,8 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 * The ContactInfoDto exposes an internal mapping function with can map an ContactModel to a ContactInfoDto
 * The public Dto (class) named ContactDto are created in the folder named Controllers/Contact/Dtos at OSDevGrp.OSIntranet.Bff.WebApi
 * The ContactDto inherits from ContactInfoDto
-* The ContactDto exposes an internal mapping function with can map an ContactModel to a ContactDto
-* The public Dto (class) named UpcommingBirthdayDto are created in the folder named Controllers/Contact/Dtos at OSDevGrp.OSIntranet.Bff.WebApi
-* The UpcommingBirthdayDto inherits from ContactInfoDto
-* The UpcommingBirthdayDto exposes a get/init date time offset property named DateOfBirth
-* The DateOfBirth is required and decorated with the required validation atttribute
-* The UpcommingBirthdayDto exposes a get/init ValueDisplayerDto property named UpcommingBirthday
-* The UpcommingBirthday is required and decorated with the required validation atttribute
-* The UpcommingBirthdayDto exposes a get/init ValueDisplayerDto property named UpcommingAge
-* The UpcommingAge is required and decorated with the required validation atttribute
-* The UpcommingBirthdayDto exposes an internal mapping function with can map an UpcommingBirthdayModel to a UpcommingBirthdayDto
-* The DateOfBirth are mapped from Birthday at the UpcommingBirthdayModel
+* The ContactDto maps the contact and its dynamic texts, and exposes independently nullable `Birthday` and `UpcomingBirthday` properties.
+* Both properties use the same `BirthdayDto`, with required `Birthday` and `Age` value displayers. The upcoming-birthdays list entry will use this nested contract as specified in the approved PRD.
 * The public Dto (class) named ContactsResponseDto are created in the folder named Controllers/Contact/Dtos at OSDevGrp.OSIntranet.Bff.WebApi
 * The ContactsResponseDto exposes a get/init IReadOnlyCollection<ContactInfoDto> property named Contacts
 * The Contacts is required and decorated with the required validation atttribute
@@ -276,7 +267,7 @@ The Backend for Frontend (BFF) Web API will expose three read operations for a f
 * The StaticTexts is required and decorated with the required validation atttribute
 * The ContactResponseDto exposes an internal mapping function with can map an ContactResponse to a ContactResponseDto
 * The public Dto (class) named UpcommingBirthdaysResponseDto are created in the folder named Controllers/Contact/Dtos at OSDevGrp.OSIntranet.Bff.WebApi
-* The UpcommingBirthdaysResponseDto exposes a get/init IReadOnlyCollection<UpcommingBirthdayDto> property named UpcommingBirthdays
+* The upcoming birthdays response exposes an `UpcomingBirthdays` collection whose entries follow the nested birthday contract in the approved PRD.
 * The UpcommingBirthdays is required and decorated with the required validation atttribute
 * The UpcommingBirthdaysResponseDto exposes a get/init IReadOnlyCollection<StaticTextDto> property named StaticTexts
 * The StaticTexts is required and decorated with the required validation atttribute
