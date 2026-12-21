@@ -43,6 +43,7 @@ public class ContactController : ControllerBase
     [ProducesResponseType(typeof(ContactsResponseDto), (int)HttpStatusCode.OK, MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Unauthorized, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Forbidden, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.InternalServerError, MediaTypeNames.Application.ProblemJson)]
     public async Task<IActionResult> ContactsAsync([FromServices] IQueryFeature<ContactsRequest, ContactsResponse> queryFeature, CancellationToken cancellationToken)
     {
@@ -58,6 +59,7 @@ public class ContactController : ControllerBase
     [ProducesResponseType(typeof(UpcomingBirthdaysResponseDto), (int)HttpStatusCode.OK, MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Unauthorized, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Forbidden, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.InternalServerError, MediaTypeNames.Application.ProblemJson)]
     public async Task<IActionResult> UpcomingBirthdaysAsync([FromServices] IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> queryFeature, [FromQuery][Required][Range(0, 365)] int withinDays, CancellationToken cancellationToken)
     {
@@ -73,6 +75,7 @@ public class ContactController : ControllerBase
     [ProducesResponseType(typeof(ContactResponseDto), (int)HttpStatusCode.OK, MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Unauthorized, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Forbidden, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.NotFound, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.InternalServerError, MediaTypeNames.Application.ProblemJson)]
     public async Task<IActionResult> ContactAsync([FromServices] IQueryFeature<ContactRequest, ContactResponse> queryFeature, [FromRoute][Required][MinLength(ValidationValues.ContactExternalIdentifierMinLength)][MaxLength(ValidationValues.ContactExternalIdentifierMaxLength)] string externalIdentifier, CancellationToken cancellationToken)
