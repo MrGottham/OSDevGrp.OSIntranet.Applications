@@ -41,6 +41,10 @@ namespace OSDevGrp.OSIntranet.Domain.Tests.Contacts.Contact
         [TestCase("1990-01-02", "2026-12-31", "2027-01-02")]
         [TestCase("2000-02-29", "2026-02-27", "2026-02-28")]
         [TestCase("2000-02-29", "2026-02-28", "2026-02-28")]
+        [TestCase("2000-02-29", "2027-03-01", "2028-02-29")]
+        [TestCase("2000-02-29", "2028-02-28", "2028-02-29")]
+        [TestCase("2000-02-29", "2028-02-29", "2028-02-29")]
+        [TestCase("2000-02-29", "2028-03-01", "2029-02-28")]
         public void GetUpcomingBirthday_WhenCalled_ReturnsExpectedDate(string birthday, string today, string expectedDate)
         {
             IContact sut = CreateSut(birthday: DateTime.Parse(birthday));
@@ -59,6 +63,10 @@ namespace OSDevGrp.OSIntranet.Domain.Tests.Contacts.Contact
         [TestCase("1990-01-02", "2026-12-31", (ushort) 37)]
         [TestCase("2000-02-29", "2026-02-27", (ushort) 26)]
         [TestCase("2000-02-29", "2026-02-28", (ushort) 26)]
+        [TestCase("2000-02-29", "2027-03-01", (ushort) 28)]
+        [TestCase("2000-02-29", "2028-02-28", (ushort) 28)]
+        [TestCase("2000-02-29", "2028-02-29", (ushort) 28)]
+        [TestCase("2000-02-29", "2028-03-01", (ushort) 29)]
         public void GetUpcomingBirthday_WhenCalled_ReturnsExpectedAge(string birthday, string today, ushort expectedAge)
         {
             IContact sut = CreateSut(birthday: DateTime.Parse(birthday));

@@ -70,6 +70,7 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(-1, 10)]
+    [TestCase(1000, 10)]
     [TestCase(10, 1000)]
     public async Task ExecuteAsync_WhenContactHasAgeOutsideValidRange_SkipsContact(int age, int upcomingAge)
     {
@@ -104,6 +105,22 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
         UpcomingBirthdaysResponse result = await sut.ExecuteAsync(CreateUpcomingBirthdaysRequest(_fixture!));
 
         Assert.That(result.UpcomingBirthdays.Select(entry => entry.Contact), Is.EqualTo(contacts));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ExecuteAsync_WhenContactsContainMalformedEntries_ReturnsValidEntriesInOrder()
+    {
+        BirthdayModel birthdayModel = new BirthdayModel(20, DateOnly.FromDateTime(DateTime.Today));
+        ContactModel validFirst = CreateContactModel(_fixture!, 1, 2);
+        ContactModel withoutBirthday = _fixture!.CreateContactModel(null, birthdayModel);
+        ContactModel outOfRange = CreateContactModel(_fixture!, 1000, 2);
+        ContactModel validLast = CreateContactModel(_fixture!, 3, 4);
+        IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> sut = CreateSut([validFirst, withoutBirthday, outOfRange, validLast]);
+
+        UpcomingBirthdaysResponse result = await sut.ExecuteAsync(CreateUpcomingBirthdaysRequest(_fixture!));
+
+        Assert.That(result.UpcomingBirthdays.Select(entry => entry.Contact), Is.EqualTo(new[] { validFirst, validLast }));
     }
 
     [Test]

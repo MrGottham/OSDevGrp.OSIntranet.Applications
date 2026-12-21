@@ -90,7 +90,7 @@ public class GetUpcomingBirthdaysAsyncTests
     [Category("UnitTest")]
     public async System.Threading.Tasks.Task GetUpcomingBirthdaysAsync_WhenWebApiClientThrowsGenericWebApiClientExceptionWithErrorModel_ThrowsServiceGatewayExceptionBase()
     {
-        WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.BadRequest, result: _fixture.CreateErrorModel());
+        WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.BadRequest, result: _fixture!.CreateErrorModel());
         IContactGateway sut = CreateSut(exception: webApiClientException);
 
         ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetUpcomingBirthdaysAsync(_random!.Next(1, 365))))!;
