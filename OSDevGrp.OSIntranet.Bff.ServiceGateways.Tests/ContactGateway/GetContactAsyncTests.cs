@@ -85,6 +85,18 @@ public class GetContactAsyncTests
 
     [Test]
     [Category("UnitTest")]
+    public async System.Threading.Tasks.Task GetContactAsync_WhenWebApiClientThrowsWebApiClientExceptionWithNotFound_ThrowsServiceGatewayNotFoundException()
+    {
+        WebApiClientException webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.NotFound);
+        IContactGateway sut = CreateSut(exception: webApiClientException);
+
+        ServiceGatewayNotFoundException? result = await Assert.ThrowsAsync<ServiceGatewayNotFoundException>(async () => await sut.GetContactAsync(_fixture.Create<string>()));
+
+        Assert.That(result!.InnerException, Is.SameAs(webApiClientException));
+    }
+
+    [Test]
+    [Category("UnitTest")]
     public void AddServiceGateways_WhenCalled_RegistersContactGateway()
     {
         IServiceCollection services = new ServiceCollection();
