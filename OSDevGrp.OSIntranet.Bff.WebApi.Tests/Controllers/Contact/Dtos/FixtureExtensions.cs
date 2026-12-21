@@ -1,6 +1,7 @@
 using AutoFixture;
 using Moq;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Contact.Contact;
+using OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Contact.UpcomingBirthdays;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.DynamicText;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.StaticText;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.TestData;
@@ -27,6 +28,18 @@ internal static class FixtureExtensions
             [StaticTextKey.Age] = "Alder",
             [StaticTextKey.UpcomingBirthday] = "Fødselsdag"
         });
+    }
+
+    internal static UpcomingBirthdayEntry CreateUpcomingBirthdayEntry(this Fixture fixture, int age = 42, int upcomingAge = 43)
+    {
+        ContactModel contact = fixture.CreateContactModel(new BirthdayModel(age, new DateOnly(1984, 5, 1)), new BirthdayModel(upcomingAge, new DateOnly(2027, 5, 1)));
+        Mock<IContactTexts> texts = new Mock<IContactTexts>();
+        texts.SetupGet(value => value.Birthday).Returns(CreateDisplayer("DateOfBirth", "birth date"));
+        texts.SetupGet(value => value.Age).Returns(CreateDisplayer("Age", $"{age} år"));
+        texts.SetupGet(value => value.UpcomingBirthday).Returns(CreateDisplayer("UpcomingBirthday", "next date"));
+        texts.SetupGet(value => value.UpcomingAge).Returns(CreateDisplayer("Age", $"{upcomingAge} år"));
+
+        return new UpcomingBirthdayEntry(contact, texts.Object);
     }
 
     private static IValueDisplayer CreateDisplayer(string label, string value)

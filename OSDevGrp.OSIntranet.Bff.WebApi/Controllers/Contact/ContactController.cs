@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Contact.Contact;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Contact.Contacts;
+using OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Contact.UpcomingBirthdays;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Cqs;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces.SecurityContext;
 using OSDevGrp.OSIntranet.Bff.WebApi.Controllers.Contact.Dtos;
@@ -51,6 +52,21 @@ public class ContactController : ControllerBase
         ContactsResponse response = await queryFeature.ExecuteAsync(request, cancellationToken);
 
         return Ok(ContactsResponseDto.Map(response));
+    }
+
+    [HttpGet("withbirthdays")]
+    [ProducesResponseType(typeof(UpcomingBirthdaysResponseDto), (int)HttpStatusCode.OK, MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Unauthorized, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.InternalServerError, MediaTypeNames.Application.ProblemJson)]
+    public async Task<IActionResult> UpcomingBirthdaysAsync([FromServices] IQueryFeature<UpcomingBirthdaysRequest, UpcomingBirthdaysResponse> queryFeature, [FromQuery][Required][Range(0, 365)] int withinDays, CancellationToken cancellationToken)
+    {
+        ISecurityContext securityContext = await _securityContextProvider.GetCurrentSecurityContextAsync(cancellationToken);
+
+        UpcomingBirthdaysRequest request = new UpcomingBirthdaysRequest(Guid.NewGuid(), _formatProvider, securityContext, withinDays);
+        UpcomingBirthdaysResponse response = await queryFeature.ExecuteAsync(request, cancellationToken);
+
+        return Ok(UpcomingBirthdaysResponseDto.Map(response));
     }
 
     [HttpGet("{externalIdentifier}")]
