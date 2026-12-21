@@ -185,7 +185,6 @@ applicationBuilder.Services.AddAuthorization(options =>
         policy.RequireClaim(ClaimTypes.Email);
         policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.AccountingClaimType);
         policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.AccountingCreatorClaimType);
-        policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.CommonDataClaimType);
     });
     options.AddPolicy(Policies.AccountingViewer, policy =>
     {
