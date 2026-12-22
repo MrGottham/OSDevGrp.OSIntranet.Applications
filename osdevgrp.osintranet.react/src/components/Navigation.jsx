@@ -57,6 +57,21 @@ function buildAccountingsNavigationContent(layoutContext, authorizationHelper) {
     );
 }
 
+function buildContactManagementNavigationContent(layoutContext, authorizationHelper, staticTextHelper) {
+    if (authorizationHelper.hasContactsAccess(layoutContext.userInfo) === false) {
+        return (
+            <>
+            </>
+        );
+    }
+
+    return (
+        <NavDropdown title={staticTextHelper.getContactsText(layoutContext.staticTexts)} id='navbarContactManagementDropdown'>
+            {authorizationHelper.hasExternalContactsAccess(layoutContext.userInfo) && <NavDropdown.Item as={Link} to='/contacts'>{staticTextHelper.getContactsText(layoutContext.staticTexts)}</NavDropdown.Item>}
+        </NavDropdown>
+    );
+}
+
 function buildFinancialManagementNavigationContent(layoutContext, authorizationHelper, staticTextHelper) {
     if (authorizationHelper.hasAccountingAccess(layoutContext.userInfo) === false) {
         return (
@@ -79,6 +94,7 @@ function buildPrimaryNavigationContent(layoutContext, authorizationHelper, stati
         return (
             <Nav className='me-auto'>
                 {buildStartNavLink(layoutContext, staticTextHelper)}
+                {buildContactManagementNavigationContent(layoutContext, authorizationHelper, staticTextHelper)}
                 {buildFinancialManagementNavigationContent(layoutContext, authorizationHelper, staticTextHelper)}
             </Nav>
         );

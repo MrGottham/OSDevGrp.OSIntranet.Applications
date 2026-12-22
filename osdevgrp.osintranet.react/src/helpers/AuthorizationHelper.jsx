@@ -44,4 +44,8 @@ export default class AuthorizationHelper {
     hasContactsAccess(userInfo) {
         return this.authenticatedUser(userInfo) && userInfo.hasContactsAccess !== undefined && userInfo.hasContactsAccess !== null && userInfo.hasContactsAccess === true;
     }
+
+    hasExternalContactsAccess(userInfo) {
+        return this.hasContactsAccess(userInfo) && userInfo.hasExternalContactsAccess !== undefined && userInfo.hasExternalContactsAccess !== null && userInfo.hasExternalContactsAccess === true;
+    }
 }

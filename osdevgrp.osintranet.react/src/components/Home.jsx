@@ -7,6 +7,7 @@ import Col from 'react-bootstrap/Col';
 import Stack from 'react-bootstrap/Stack';
 import Loading from './Loading';
 import AccountingSummary from './AccountingSummary';
+import UpcomingBirthdays from './UpcomingBirthdays';
 
 function Home() {
     const { showBoundary } = useErrorBoundary();
@@ -40,12 +41,12 @@ function Home() {
                     {getPrimaryContent(layoutContext, authorizationHelper, staticTextHelper)}
                 </Col>
                 <Col className='d-none d-md-block d-lg-block d-xl-bock d-xxl-block' md={4} lg={3} xl={3} xxl={2}>
-                    {getSecondaryContent()}
+                    {getSecondaryContent(layoutContext.userInfo, authorizationHelper)}
                 </Col>
             </Row>
             <Row className='d-block d-sm-block d-md-none d-lg-none d-xl-none d-xxl-none'>
                 <Col xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
-                    {getSecondaryContent()}
+                    {getSecondaryContent(layoutContext.userInfo, authorizationHelper)}
                 </Col>
             </Row>
         </>
@@ -81,10 +82,20 @@ function Home() {
         )
     }
 
-    function getSecondaryContent() {
+    function getSecondaryContent(userInfo, authorizationHelper) {
+        return getUpcomingBirthdaysContent(userInfo, authorizationHelper);
+    }
+
+    function getUpcomingBirthdaysContent(userInfo, authorizationHelper) {
+        if (authorizationHelper.hasExternalContactsAccess(userInfo) === false) {
+            return (
+                <>
+                </>
+            );
+        }
+
         return (
-            <>
-            </>
+            <UpcomingBirthdays />
         );
     }
 }

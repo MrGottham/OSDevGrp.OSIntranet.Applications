@@ -11,6 +11,9 @@ import Accountings from './Accountings';
 import Accounting from './Accounting';
 import AddAccounting from './AddAccounting';
 import EditAccounting from './EditAccounting';
+import Contacts from './Contacts';
+import Contact from './Contact';
+import UpcomingBirthdays from './UpcomingBirthdays';
 
 function Main({ layoutContext, children }) {
     const authorizationHelper = useContext(HelperContext).authorizationHelper;
@@ -35,6 +38,9 @@ function Main({ layoutContext, children }) {
                         <Route path='accountings/:accountingNumber/budgetaccounts/:accountnumber/edit' element={authorizationHelper.isAccountingModifier(layoutContext.userInfo) ? <NotImplemented /> : <AccessDenied />} />
                         <Route path='accountings/:accountingNumber/contactaccounts/add' element={authorizationHelper.isAccountingModifier(layoutContext.userInfo) ? <NotImplemented /> : <AccessDenied />} />
                         <Route path='accountings/:accountingNumber/contactaccounts/:accountnumber/edit' element={authorizationHelper.isAccountingModifier(layoutContext.userInfo) ? <NotImplemented /> : <AccessDenied />} />
+                        <Route path='contacts' element={authorizationHelper.hasExternalContactsAccess(layoutContext.userInfo) ? <Contacts /> : <AccessDenied />} />
+                        <Route path='contacts/upcomingbirthdays' element={authorizationHelper.hasExternalContactsAccess(layoutContext.userInfo) ? <UpcomingBirthdays /> : <AccessDenied />} />
+                        <Route path='contacts/:externalIdentifier' element={authorizationHelper.hasExternalContactsAccess(layoutContext.userInfo) ? <Contact /> : <AccessDenied />} />
                     </Route>
                 </Routes>
             </Container>
