@@ -61,8 +61,9 @@ internal class UserInfoProvider : IUserInfoProvider
 
         bool hasContactsAccess = _userHelper.HasContactsAccess(claimsPrincipal);
         string? defaultCountryCode = hasContactsAccess ? _userHelper.GetDefaultCountryCode(securityContext.AccessToken.Token) : null;
+        bool hasExternalContactsAccess = hasContactsAccess && _userHelper.HasUsableMicrosoftToken(securityContext.AccessToken.Token);
 
-        return new UserInfoModel(nameIdentifier, fullName, mailAddress, hasAccountingAccess, defaultAccountingNumber, accountings, isAccountingAdministrator, isAccountingCreator, isAccountingModifier, modifiableAccountings, isAccountingViewer, viewableAccountings, hasCommonDataAccess, hasContactsAccess, defaultCountryCode);
+        return new UserInfoModel(nameIdentifier, fullName, mailAddress, hasAccountingAccess, defaultAccountingNumber, accountings, isAccountingAdministrator, isAccountingCreator, isAccountingModifier, modifiableAccountings, isAccountingViewer, viewableAccountings, hasCommonDataAccess, hasContactsAccess, hasExternalContactsAccess, defaultCountryCode);
     }
 
     private async Task<IReadOnlyDictionary<int, string>> GetAccountingsAsync(bool hasAccountingAccess, CancellationToken cancellationToken = default)

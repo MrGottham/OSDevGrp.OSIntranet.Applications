@@ -44,11 +44,11 @@ Make external Contacts routes and the Upcoming Birthdays placeholder available o
 ### In scope
 
 - BFF DomainServices, BFF WebApi, and React changes for the permission and placeholder navigation, plus automated tests in BFF DomainServices.Tests and BFF WebApi.Tests.
-- In BFF DomainServices.Interfaces, only the `IUserInfoModel` property addition.
+- In BFF DomainServices.Interfaces, only the `IUserInfoModel` property addition and a `HasUsableMicrosoftToken(string accessToken)` method on `IPermissionChecker` (inherited by `IUserHelper`).
 
 ### Out of scope
 
-- BFF ServiceGateways, its interfaces, test data, and tests; all other changes to BFF DomainServices.Interfaces.
+- BFF ServiceGateways, its interfaces, test data, and tests; all other changes to BFF DomainServices.Interfaces beyond those listed in scope.
 - Changing existing BFF contact feature authorization, Microsoft token refresh, or main API behavior.
 - Loading or displaying actual contact lists, contact details, or birthdays; changes to the React user-info screen; automated React tests.
 

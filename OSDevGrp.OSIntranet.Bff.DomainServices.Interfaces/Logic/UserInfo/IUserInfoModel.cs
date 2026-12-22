@@ -30,5 +30,7 @@ public interface IUserInfoModel
 
     bool HasContactsAccess { get; }
 
+    bool HasExternalContactsAccess { get; }
+
     string? DefaultCountryCode { get; }
 }

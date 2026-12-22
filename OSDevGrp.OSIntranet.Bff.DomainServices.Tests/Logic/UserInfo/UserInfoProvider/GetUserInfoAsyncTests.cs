@@ -748,9 +748,50 @@ public class GetUserInfoAsyncTests
         _userHelperMock!.Verify(m => m.GetDefaultCountryCode(accessToken), Times.Once);
     }
 
-    private IUserInfoProvider CreateSut(bool isAuthenticated = true, bool hasNameIdentifier = true, string? nameIdentifier = null, bool hasFullName = true, string? fullName = null, bool hasMailAddress = true, string? mailAddress = null, bool hasAccountingAccess = true, bool hasDefaultAccountingNumber = true, int? defaultAccountingNumber = null, IEnumerable<AccountingModel>? accountings = null, bool isAccountingAdministrator = true, bool isAccountingCreator = true, bool isAccountingModifier = true, bool isAccountingViewer = true, bool hasCommonDataAccess = true, bool hasContactsAccess = true, string? defaultCountryCode = null)
+    [Test]
+    [Category("UnitTest")]
+    [TestCase(true, true, true)]
+    [TestCase(true, false, false)]
+    [TestCase(false, true, false)]
+    [TestCase(false, false, false)]
+    public async Task GetUserInfoAsync_WhenCalledWithSecurityContext_ReturnsUserInfoModelWhereHasExternalContactsAccessIsContactsAccessAndUsableMicrosoftToken(bool hasContactsAccess, bool hasUsableMicrosoftToken, bool expected)
     {
-        _userHelperMock!.Setup(_fixture!, isAuthenticated: isAuthenticated, hasNameIdentifier: hasNameIdentifier, nameIdentifier: nameIdentifier, hasFullName: hasFullName, fullName: fullName, hasMailAddress: hasMailAddress, mailAddress: mailAddress, hasAccountingAccess: hasAccountingAccess, hasDefaultAccountingNumber: hasDefaultAccountingNumber, defaultAccountingNumber: defaultAccountingNumber, isAccountingAdministrator: isAccountingAdministrator, isAccountingCreator: isAccountingCreator, isAccountingModifier: isAccountingModifier, isAccountingViewer: isAccountingViewer, hasCommonDataAccess: hasCommonDataAccess, hasContactsAccess: hasContactsAccess, defaultCountryCode: defaultCountryCode);
+        IUserInfoProvider sut = CreateSut(isAuthenticated: true, hasContactsAccess: hasContactsAccess, hasUsableMicrosoftToken: hasUsableMicrosoftToken);
+
+        ISecurityContext securityContext = _fixture!.CreateSecurityContext();
+        IUserInfoModel? result = await sut.GetUserInfoAsync(securityContext, CancellationToken.None);
+
+        Assert.That(result!.HasExternalContactsAccess, Is.EqualTo(expected));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task GetUserInfoAsync_WhenCalledWithSecurityContextWhichDoesNotHaveContactsAccess_AssertHasUsableMicrosoftTokenWasNotCalledOnUserHelper()
+    {
+        IUserInfoProvider sut = CreateSut(isAuthenticated: true, hasContactsAccess: false);
+
+        ISecurityContext securityContext = _fixture!.CreateSecurityContext();
+        await sut.GetUserInfoAsync(securityContext, CancellationToken.None);
+
+        _userHelperMock!.Verify(m => m.HasUsableMicrosoftToken(It.IsAny<string>()), Times.Never);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task GetUserInfoAsync_WhenCalledWithSecurityContextWhichHasContactsAccess_AssertHasUsableMicrosoftTokenWasCalledOnUserHelperWithAccessTokenFromSecurityContext()
+    {
+        IUserInfoProvider sut = CreateSut(isAuthenticated: true, hasContactsAccess: true);
+
+        string accessToken = _fixture!.Create<string>();
+        ISecurityContext securityContext = _fixture!.CreateSecurityContext(token: _fixture!.CreateToken(token: accessToken));
+        await sut.GetUserInfoAsync(securityContext, CancellationToken.None);
+
+        _userHelperMock!.Verify(m => m.HasUsableMicrosoftToken(accessToken), Times.Once);
+    }
+
+    private IUserInfoProvider CreateSut(bool isAuthenticated = true, bool hasNameIdentifier = true, string? nameIdentifier = null, bool hasFullName = true, string? fullName = null, bool hasMailAddress = true, string? mailAddress = null, bool hasAccountingAccess = true, bool hasDefaultAccountingNumber = true, int? defaultAccountingNumber = null, IEnumerable<AccountingModel>? accountings = null, bool isAccountingAdministrator = true, bool isAccountingCreator = true, bool isAccountingModifier = true, bool isAccountingViewer = true, bool hasCommonDataAccess = true, bool hasContactsAccess = true, string? defaultCountryCode = null, bool? hasUsableMicrosoftToken = null)
+    {
+        _userHelperMock!.Setup(_fixture!, isAuthenticated: isAuthenticated, hasNameIdentifier: hasNameIdentifier, nameIdentifier: nameIdentifier, hasFullName: hasFullName, fullName: fullName, hasMailAddress: hasMailAddress, mailAddress: mailAddress, hasAccountingAccess: hasAccountingAccess, hasDefaultAccountingNumber: hasDefaultAccountingNumber, defaultAccountingNumber: defaultAccountingNumber, isAccountingAdministrator: isAccountingAdministrator, isAccountingCreator: isAccountingCreator, isAccountingModifier: isAccountingModifier, isAccountingViewer: isAccountingViewer, hasCommonDataAccess: hasCommonDataAccess, hasContactsAccess: hasContactsAccess, defaultCountryCode: defaultCountryCode, hasUsableMicrosoftToken: hasUsableMicrosoftToken);
 
         _accountingGatewayMock!.Setup(m => m.GetAccountingsAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.FromResult(accountings ?? _fixture.CreateMany<AccountingModel>(_random!.Next(5, 10)).ToArray()));
