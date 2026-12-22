@@ -46,6 +46,28 @@ public class MapTests
 
     [Test]
     [Category("UnitTest")]
+    public void Map_WhenUserInfoModelHasExternalContactsAccess_ReturnsDtoWithHasExternalContactsAccessTrue()
+    {
+        IUserInfoModel userInfoModel = _fixture!.CreateUserInfoModel(_random!, hasExternalContactsAccess: true);
+
+        global::OSDevGrp.OSIntranet.Bff.WebApi.Shared.Dtos.UserInfoDto result = global::OSDevGrp.OSIntranet.Bff.WebApi.Shared.Dtos.UserInfoDto.Map(userInfoModel);
+
+        Assert.That(result.HasExternalContactsAccess, Is.True);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void Map_WhenUserInfoModelHasNoExternalContactsAccess_ReturnsDtoWithHasExternalContactsAccessFalse()
+    {
+        IUserInfoModel userInfoModel = _fixture!.CreateUserInfoModel(_random!, hasExternalContactsAccess: false);
+
+        global::OSDevGrp.OSIntranet.Bff.WebApi.Shared.Dtos.UserInfoDto result = global::OSDevGrp.OSIntranet.Bff.WebApi.Shared.Dtos.UserInfoDto.Map(userInfoModel);
+
+        Assert.That(result.HasExternalContactsAccess, Is.False);
+    }
+
+    [Test]
+    [Category("UnitTest")]
     public void Map_WhenUserInfoModelHasDefaultCountryCode_ReturnsDtoWithSameDefaultCountryCode()
     {
         Mock<IUserInfoModel> userInfoModelMock = _fixture!.CreateUserInfoModelMock(_random!);

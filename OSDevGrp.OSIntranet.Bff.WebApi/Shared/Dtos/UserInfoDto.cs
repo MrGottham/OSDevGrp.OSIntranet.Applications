@@ -48,6 +48,9 @@ public class UserInfoDto
     [Required]
     public required bool HasContactsAccess { get; init; }
 
+    [Required]
+    public required bool HasExternalContactsAccess { get; init; }
+
     [MinLength(ValidationValues.CountryCodeMinLength)]
     [RegularExpression(ValidationValues.CountryCodeRegexPattern)]
     public string? DefaultCountryCode { get; init; }
@@ -70,6 +73,7 @@ public class UserInfoDto
             ViewableAccountings = userInfoModel.ViewableAccountings.Select(AccountingInfoDto.Map).ToArray(),
             HasCommonDataAccess = userInfoModel.HasCommonDataAccess,
             HasContactsAccess = userInfoModel.HasContactsAccess,
+            HasExternalContactsAccess = userInfoModel.HasExternalContactsAccess,
             DefaultCountryCode = userInfoModel.DefaultCountryCode
         };
     }
