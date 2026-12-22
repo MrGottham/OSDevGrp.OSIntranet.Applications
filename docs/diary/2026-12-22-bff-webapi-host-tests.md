@@ -123,3 +123,47 @@ Remove the temporary directory created by `mktemp` after verification.
 ### Future work
 
 Use the renamed factory for the contact-route slice.
+
+## Step 3: Verify contact failure routes through the test host
+
+**Author:** main
+
+### Prompt Context
+
+**Verbatim prompt:** Lets go implement
+
+**Interpretation:** Implement the approved contact failure route plan, including the risk mitigations.
+
+**Inferred intent:** Prove that the BFF maps upstream 403/404 and out-of-range `withinDays` to the correct HTTP responses through the real host.
+
+### What I did
+
+Moved the usable-token setup into [TokenStorageSetup.cs](/OSDevGrp.OSIntranet.Bff.WebApi.Tests/Host/TokenStorageSetup.cs) so the user-info and contact fixtures share one strict-mock setup. Added [ContactRouteTests.cs](/OSDevGrp.OSIntranet.Bff.WebApi.Tests/Host/ContactRouteTests.cs) with nine integration cases, each asserting one thing: upstream forbidden returns 403, returns problem JSON, returns a fixed public detail, and calls the gateway with the identifier; upstream not-found returns 404, returns problem JSON, and calls the gateway with the identifier; `withinDays=366` returns 400 and does not call the gateway.
+
+### Why
+
+The contact routes map gateway exceptions to problem details, and the validation attribute on `withinDays` must reject values outside `0`–`365` before the handler runs. Only the host exercises both through the real pipeline.
+
+### What worked
+
+The integration category passed 26 of 26, including the 17 existing tests. The `UnitTest` category passed 886 of 886, matching the baseline. The test project and solution build with 0 errors. The warnings are all the existing `NU1903` advisory on `Microsoft.Bcl.Cryptography`, and there is no `CS9137`. In a clean temporary home, the missing-`ClientId` check passed, and the full integration category passed 26 of 26 after the placeholder user secrets from Step 2 were set.
+
+### What didn't work
+
+The first grep after the edit read a stale file because the tool calls ran in parallel. Re-viewing the file resolved it.
+
+### What I learned
+
+`ContactAsync` resolves the token through the security context provider, so the strict token-storage mock must be configured even for the failure routes. Without that setup, the failure surfaces as a 500 that looks like a gateway error.
+
+### What was tricky
+
+The 403/404 tests could pass for the wrong reason. The identifier is a literal `contact-host-test`, within the 1–256 length bounds, so the request reaches the gateway. Each test asserts the gateway call so that a 400 from validation cannot satisfy them.
+
+### What warrants review
+
+Check that the 403 and 404 cases each have a dedicated gateway-call test, so each method asserts one thing. Check that the `withinDays=366` tests do not call the gateway. The translation from `WebApiClientException` to `ServiceGatewayException` is not exercised here. It is covered by `ServiceGateways.Tests`, which is the accepted residual gap.
+
+### Future work
+
+Gateway-translation coverage for the contact routes stays in `ServiceGateways.Tests`. Any future contact route needs the same token setup through `TokenStorageSetup`.
