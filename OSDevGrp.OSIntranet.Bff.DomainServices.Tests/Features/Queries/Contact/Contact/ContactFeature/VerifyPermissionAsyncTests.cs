@@ -31,18 +31,18 @@ public class VerifyPermissionAsyncTests : ContactFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task VerifyPermissionAsync_WhenUserHasNoMicrosoftToken_ReturnsFalse()
+    public async Task VerifyPermissionAsync_WhenUserHasNoUsableMicrosoftToken_ReturnsFalse()
     {
-        IPermissionVerifiable<ContactRequest> sut = CreateSut(hasMicrosoftToken: false);
+        IPermissionVerifiable<ContactRequest> sut = CreateSut(hasUsableMicrosoftToken: false);
 
         bool result = await sut.VerifyPermissionAsync(_fixture!.CreateSecurityContext(), CreateContactRequest(_fixture!));
 
         Assert.That(result, Is.False);
     }
 
-    private IPermissionVerifiable<ContactRequest> CreateSut(bool hasMicrosoftToken = true)
+    private IPermissionVerifiable<ContactRequest> CreateSut(bool hasUsableMicrosoftToken = true)
     {
-        _permissionCheckerMock!.Setup(_fixture!, isAuthenticated: true, hasContactsAccess: true, hasMicrosoftToken: hasMicrosoftToken);
+        _permissionCheckerMock!.Setup(_fixture!, isAuthenticated: true, hasContactsAccess: true, hasUsableMicrosoftToken: hasUsableMicrosoftToken);
 
         return new DomainServices.Features.Queries.Contact.Contact.ContactFeature(_permissionCheckerMock!.Object, new Mock<IContactGateway>().Object, new Mock<IStaticTextProvider>().Object, new Mock<IContactTextsBuilder>().Object);
     }

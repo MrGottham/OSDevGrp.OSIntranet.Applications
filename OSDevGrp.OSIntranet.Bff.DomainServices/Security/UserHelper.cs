@@ -122,17 +122,6 @@ internal class UserHelper : IUserHelper
         return HasClaim(user, ClaimTypes.ContactsClaimType);
     }
 
-    public bool HasMicrosoftToken(string accessToken)
-    {
-        ClaimsPrincipal? user = GetClaimsPrincipalFromAccessToken(accessToken);
-        if (user == null)
-        {
-            return false;
-        }
-
-        return GetClaimValue(user, ClaimTypes.MicrosoftTokenClaimType) != null;
-    }
-
     public bool HasUsableMicrosoftToken(string accessToken)
     {
         ClaimsPrincipal? user = GetClaimsPrincipalFromAccessToken(accessToken);

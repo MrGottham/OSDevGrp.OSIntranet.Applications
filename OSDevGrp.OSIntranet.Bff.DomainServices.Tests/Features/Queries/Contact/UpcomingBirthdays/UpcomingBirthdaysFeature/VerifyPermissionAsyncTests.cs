@@ -32,9 +32,9 @@ public class VerifyPermissionAsyncTests : ContactFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task VerifyPermissionAsync_WhenUserHasNoMicrosoftToken_ReturnsFalse()
+    public async Task VerifyPermissionAsync_WhenUserHasNoUsableMicrosoftToken_ReturnsFalse()
     {
-        IPermissionVerifiable<UpcomingBirthdaysRequest> sut = CreateSut(hasMicrosoftToken: false);
+        IPermissionVerifiable<UpcomingBirthdaysRequest> sut = CreateSut(hasUsableMicrosoftToken: false);
 
         UpcomingBirthdaysRequest request = new UpcomingBirthdaysRequest(Guid.NewGuid(), CultureInfo.InvariantCulture, _fixture!.CreateSecurityContext(), 30);
         bool result = await sut.VerifyPermissionAsync(_fixture!.CreateSecurityContext(), request);
@@ -42,9 +42,9 @@ public class VerifyPermissionAsyncTests : ContactFeatureTestBase
         Assert.That(result, Is.False);
     }
 
-    private IPermissionVerifiable<UpcomingBirthdaysRequest> CreateSut(bool hasMicrosoftToken = true)
+    private IPermissionVerifiable<UpcomingBirthdaysRequest> CreateSut(bool hasUsableMicrosoftToken = true)
     {
-        _permissionCheckerMock!.Setup(_fixture!, isAuthenticated: true, hasContactsAccess: true, hasMicrosoftToken: hasMicrosoftToken);
+        _permissionCheckerMock!.Setup(_fixture!, isAuthenticated: true, hasContactsAccess: true, hasUsableMicrosoftToken: hasUsableMicrosoftToken);
 
         return new DomainServices.Features.Queries.Contact.UpcomingBirthdays.UpcomingBirthdaysFeature(_permissionCheckerMock!.Object, new Mock<IContactGateway>().Object, new Mock<IStaticTextProvider>().Object, new Mock<IContactTextsBuilder>().Object);
     }

@@ -32,7 +32,7 @@ internal abstract class ExternalContactProviderFeatureBase<TContactRequest, TCon
         return Task.Run(() =>
             {
                 ClaimsPrincipal user = securityContext.User;
-                return _permissionChecker.IsAuthenticated(user) && _permissionChecker.HasContactsAccess(user) && _permissionChecker.HasMicrosoftToken(securityContext.AccessToken.Token);
+                return _permissionChecker.IsAuthenticated(user) && _permissionChecker.HasContactsAccess(user) && _permissionChecker.HasUsableMicrosoftToken(securityContext.AccessToken.Token);
             }, cancellationToken);
     }
 

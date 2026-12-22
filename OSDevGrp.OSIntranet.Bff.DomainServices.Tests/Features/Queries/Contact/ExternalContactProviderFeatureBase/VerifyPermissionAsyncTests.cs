@@ -38,9 +38,9 @@ public class VerifyPermissionAsyncTests : ContactFeatureTestBase
     [TestCase(true, true, false, false)]
     [TestCase(true, false, true, false)]
     [TestCase(false, true, true, false)]
-    public async Task VerifyPermissionAsync_WhenCalled_ReturnsExpectedValue(bool isAuthenticated, bool hasContactsAccess, bool hasMicrosoftToken, bool expectedValue)
+    public async Task VerifyPermissionAsync_WhenCalled_ReturnsExpectedValue(bool isAuthenticated, bool hasContactsAccess, bool hasUsableMicrosoftToken, bool expectedValue)
     {
-        IPermissionVerifiable<ContactsRequest> sut = CreateSut(isAuthenticated, hasContactsAccess, hasMicrosoftToken);
+        IPermissionVerifiable<ContactsRequest> sut = CreateSut(isAuthenticated, hasContactsAccess, hasUsableMicrosoftToken);
 
         bool result = await sut.VerifyPermissionAsync(_fixture!.CreateSecurityContext(), CreateContactsRequest(_fixture!));
 
@@ -60,19 +60,19 @@ public class VerifyPermissionAsyncTests : ContactFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task VerifyPermissionAsync_WhenCalled_AssertHasMicrosoftTokenWasCalledOnPermissionCheckerWithAccessTokenFromGivenSecurityContext()
+    public async Task VerifyPermissionAsync_WhenCalled_AssertHasUsableMicrosoftTokenWasCalledOnPermissionCheckerWithAccessTokenFromGivenSecurityContext()
     {
         IPermissionVerifiable<ContactsRequest> sut = CreateSut();
 
         ISecurityContext securityContext = _fixture!.CreateSecurityContext();
         await sut.VerifyPermissionAsync(securityContext, CreateContactsRequest(_fixture!));
 
-        _permissionCheckerMock!.Verify(m => m.HasMicrosoftToken(securityContext.AccessToken.Token), Times.Once);
+        _permissionCheckerMock!.Verify(m => m.HasUsableMicrosoftToken(securityContext.AccessToken.Token), Times.Once);
     }
 
-    private IPermissionVerifiable<ContactsRequest> CreateSut(bool isAuthenticated = true, bool hasContactsAccess = true, bool hasMicrosoftToken = true)
+    private IPermissionVerifiable<ContactsRequest> CreateSut(bool isAuthenticated = true, bool hasContactsAccess = true, bool hasUsableMicrosoftToken = true)
     {
-        _permissionCheckerMock!.Setup(_fixture!, isAuthenticated: isAuthenticated, hasContactsAccess: hasContactsAccess, hasMicrosoftToken: hasMicrosoftToken);
+        _permissionCheckerMock!.Setup(_fixture!, isAuthenticated: isAuthenticated, hasContactsAccess: hasContactsAccess, hasUsableMicrosoftToken: hasUsableMicrosoftToken);
 
         return new TestFeature(_permissionCheckerMock!.Object, _staticTextProviderMock!.Object);
     }

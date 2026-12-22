@@ -9,12 +9,11 @@ public static class UserHelperMockExtensions
 {
     #region Methods
 
-    internal static void Setup(this Mock<IUserHelper> userHelperMock, Fixture fixture, bool isAuthenticated = true, bool hasNameIdentifier = true, string? nameIdentifier = null, bool hasFullName = true, string? fullName = null, bool hasMailAddress = true, string? mailAddress = null, bool? hasAccountingAccess = null, bool hasDefaultAccountingNumber = true, int? defaultAccountingNumber = null, bool? isAccountingAdministrator = null, bool? isAccountingCreator = null, bool? isAccountingModifier = null, bool? isAccountingViewer = null, bool? hasCommonDataAccess = null, bool? hasContactsAccess = null, string? defaultCountryCode = null, bool? hasMicrosoftToken = null, bool? hasUsableMicrosoftToken = null)
+    internal static void Setup(this Mock<IUserHelper> userHelperMock, Fixture fixture, bool isAuthenticated = true, bool hasNameIdentifier = true, string? nameIdentifier = null, bool hasFullName = true, string? fullName = null, bool hasMailAddress = true, string? mailAddress = null, bool? hasAccountingAccess = null, bool hasDefaultAccountingNumber = true, int? defaultAccountingNumber = null, bool? isAccountingAdministrator = null, bool? isAccountingCreator = null, bool? isAccountingModifier = null, bool? isAccountingViewer = null, bool? hasCommonDataAccess = null, bool? hasContactsAccess = null, string? defaultCountryCode = null, bool? hasUsableMicrosoftToken = null)
     {
         hasAccountingAccess ??= fixture.Create<bool>();
         hasCommonDataAccess ??= fixture.Create<bool>();
         hasContactsAccess ??= fixture.Create<bool>();
-        hasMicrosoftToken ??= fixture.Create<bool>();
         hasUsableMicrosoftToken ??= fixture.Create<bool>();
 
         userHelperMock.Setup(m => m.IsAuthenticated(It.IsAny<ClaimsPrincipal>()))
@@ -43,8 +42,6 @@ public static class UserHelperMockExtensions
             .Returns(hasContactsAccess.Value);
         userHelperMock.Setup(m => m.GetDefaultCountryCode(It.IsAny<string>()))
             .Returns(hasContactsAccess.Value ? defaultCountryCode ?? fixture.Create<string>() : null);
-        userHelperMock.Setup(m => m.HasMicrosoftToken(It.IsAny<string>()))
-            .Returns(hasMicrosoftToken.Value);
         userHelperMock.Setup(m => m.HasUsableMicrosoftToken(It.IsAny<string>()))
             .Returns(hasUsableMicrosoftToken.Value);
     }
