@@ -4,56 +4,40 @@
 
 We gona implement logic in the following projects:
 
+* OSDevGrp.OSIntranet.WebApi
+* OSDevGrp.OSIntranet.WebApi.ClientApi
 * **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.ServiceGateways
+* OSDevGrp.OSIntranet.Bff.ServiceGateways
 * **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces
-* OSDevGrp.OSIntranet.Bff.DomainServices
-* OSDevGrp.OSIntranet.Bff.WebApi
-* osdevgrp.osintranet.react
+* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.DomainServices
+* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.WebApi
+* **OUT-OF-SCOPE**: osdevgrp.osintranet.react
 
 We gona create tests for functionality in the following projects:
 
+* OSDevGrp.OSIntranet.WebApi.Tests
 * **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.ServiceGateways.TestData
 * **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.ServiceGateways.Tests
-* OSDevGrp.OSIntranet.Bff.DomainServices.Tests
-* OSDevGrp.OSIntranet.Bff.WebApi.Tests
+* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.DomainServices.Tests
+* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.WebApi.Tests
 
-## Implementing navigation within the React application
+## Filtering contacts from the backend WebApi
 
 ### Business goal
 
-The domain service layer and the service layer exposed whether the user has access to external contacts. This information are exposed the the user info endpoint.
+The domain model `Contact` in `OSDevGrp.OSIntranet.Domain` supports filtering using the method `IsMatch`. The query handler `GetMatchingContactCollectionQueryHandler` at `OSDevGrp.OSIntranet.BusinessLogic` supports getting contacts and filtering them based on values in the `IGetMatchingContactCollectionQuery`.
 
-The React application build up navigation to contacts based on whether the authenticated user has access to contacts and access to external contacts.
+At the backend WebApi `OSDevGrp.OSIntranet.WebApi` we want to take advance of this filtering possibilities. We want to have an optional query filter parameter on the endpoint which gets contacts `ContactsAsync`. When the optional query filter parameter is a null, empty or whitespace string we gona use the existing logic. When the optional query filter parameter is sets we gona use the `IGetMatchingContactCollectionQuery` with the filter and all search options set to true.
 
-The React application gets three new components:
+From the contact service gateway in the Backend for Frontend applicaiton for now we just gona send null as the filter.
 
-* `Contacts` which just have a header with the component name
-* `Contact` which just have a header with the component name
-* `UpcomingBirthdays` which just have a header with the component name
+[TBD]
 
 ### Acceptance criterias
 
-* `IUserInfoModel` exposes a get only property named `HasExternalContactsAccess` initialized by the constructor
-* `GetUserInfoAsync` at `IUserInfoProvider` initializes the `HasExternalContactsAccess` on `IUserInfoModel` based on whether the user has access to contacts and a non expired microsoft token
-* `UserInfoDto` exposed the requried get / init property named `HasExternalContactsAccess` initialized from the `HasExternalContactsAccess` at `IUserInfoModel`
-* `AuthorizationHelper` exposed the method `hasExtneralContactsAccess` which returns whether the userInfo:
-  * is an authenticated user
-  * has contacts access
-  * has external contact access by reading the json property `hasExternalContactsAccess` at userInfo
-* `hasExtneralContactsAccess` at `AuthorizationHelper` follows the validation patterns from the existing functions
-* The `Contacts` component is add exposing just a header with the component name
-* The `Contact` component is add exposing just a header with the component name
-* The `UpcomingBirthdays` component is add exposing just a header with the component name
-* The `Main` component defines the route `contacts` which access the `Contacts` component when the user has access to external contacts; otherwise the `AccessDenied´ component are used
-* The `Main` component defines the route `contacts/:externalIdentifier` which access the `Contact` component with the external identifier when the user has access to external contacts; otherwise the `AccessDenied´ component are used
-* The `Main` component defines the route `contacts/upcomingbirthdays` which access the `UpcomingBirthdays` component  when the user has access to external contacts; otherwise the `AccessDenied´ component are used
-* The `Navigation` component defines the function named `buildContactManagementNavigationContent`
-* `buildContactManagementNavigationContent` returns empty (<></>) when the user in the layout context has no access to contacts
-* `buildContactManagementNavigationContent` returns a navigation drop down with the static text for contacts
-* `buildContactManagementNavigationContent` has a navigation drop down item with the static text for contacts going to the contacts route when the user in the layout context has access to external contacts
-* `buildPrimaryNavigationContent` calls `buildContactManagementNavigationContent` just before `buildFinancialManagementNavigationContent`
-* `getSecondaryContent` at the `Home` component returns returns empty (<></>) when the user in the layout context has no access to external contacts
-* `getSecondaryContent` at the `Home` uses the `UpcomingBirthdays` when the user have access to external contacts
-* Test methods only test one thing
-* Don't make automated tests for the React application as we test this manually
+* `ContactsAsync` has an optional query parameter named `filter`
+* The optional query parameter has a min length equal to 0
+* The optional query parameter has a max length equal to 256
+* `ContactsAsync` uses the existing logic when the option query parameter is null, empty or whitespace
+* `ContactsAsync` uses the `GetMatchingContactCollectionQueryHandler` when the optional query parameter is set
+* `GetMatchingContactCollectionQueryHandler` is executed with as `IGetMatchingContactCollectionQuery` including the optional query parameter and all serach options set to true
