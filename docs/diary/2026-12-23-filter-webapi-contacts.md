@@ -312,3 +312,49 @@ Passing `-p:SolutionDir=/home/os/osdevgrp/OSDevGrp.OSIntranet.Applications/` fix
 ### Future work
 
 - Commit the iteration once the user chooses the commit split. Include this diary with the code it documents.
+
+## Step 7: Closing open items (AC2 reversal, PRD BFF wording, commit)
+
+**Author:** main
+
+### Prompt Context
+
+**Verbatim prompt:** "Let go with you recommandation", then "More open items", then "1, 2, 3"
+**Interpretation:** Restore the treat-as-omitted decision in the PRD, correct the BFF scope wording, record this in the diary, and commit the PRD and diary.
+**Inferred intent:** Leave the task with the PRD, tests, and diary in agreement.
+
+### What I did
+
+- Restored the treat-as-omitted wording in AC2 and the matching verification bullet in the PRD. Commit `e40bdd34` had changed AC2 to require HTTP 400 for whitespace-only values over 256 characters, which contradicted the Step 4 decision and the route tests.
+- Corrected PRD AC6 and Scope to match the BFF edits in commit `b1daaefa`: the gateway call site in `ContactGateway.cs` and the Moq verification in `GetContactsAsyncTests.cs`. Commit `e40bdd34` had said the BFF was unchanged, which was wrong. The signature change forces this edit, and the PRD signature requirement stays as it was.
+- Ran `ContactsRouteTests` after the PRD change: 42 passed. No production code changed.
+
+### Why
+
+The PRD is the acceptance source. It must not contradict the tests or the recorded decisions.
+
+### What worked
+
+- The route tests did not need changes, because the code already matched treat-as-omitted.
+
+### What didn't work
+
+- Nothing failed in this step.
+
+### What I learned
+
+- `e40bdd34` changed the PRD scope and AC6 without updating the diary. The commit history is the only record of the AC2 reversal, so this step is the diary record.
+
+### What was tricky
+
+- `e40bdd34` was labelled a clarification, but it reversed a recorded decision. Future PRD edits should be checked against the diary's "Decision" sections.
+
+### What warrants review
+
+- `/tasks/2026-12-23-filter-webapi-contacts/PRD.md`: AC2, AC6, Scope, and the verification bullet.
+- The BFF's `ContactGateway.cs` and `GetContactsAsyncTests.cs` changes in `b1daaefa`, which are now in scope.
+
+### Future work
+
+- Optional: regenerate the OpenAPI document from a build and compare it with the pasted document (Step 5 future work).
+
