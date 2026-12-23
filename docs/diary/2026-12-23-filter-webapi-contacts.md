@@ -156,3 +156,159 @@ The full suite was the last open item that could be closed without new infrastru
 
 - Iteration 2: HTTP binding tests with a `WebApplicationFactory` for both routes, covering the length boundaries and whitespace cases from the PRD. Once those exist, the reflection test can be removed.
 - Iteration 2: generated client checks with a fake `HttpMessageHandler` (null filter omitted, reserved characters round-trip).
+
+## Step 4: HTTP route tests with WebApplicationFactory (iteration 2)
+
+**Author:** main
+
+### Prompt Context
+
+**Verbatim prompt:** Lets go implement the plan
+**Interpretation:** Implement the agreed iteration 2 plan: in-process HTTP tests for both list routes, in `Host/` like the BFF tests, with a strict mocked `IQueryBus` so no MySQL or Graph calls happen.
+**Inferred intent:** Verify binding and validation at the HTTP level, which the attribute-only check in Step 3 could not cover.
+
+### What I did
+
+- Added `Microsoft.AspNetCore.Mvc.Testing` to `/OSDevGrp.OSIntranet.WebApi.Tests/OSDevGrp.OSIntranet.WebApi.Tests.csproj`.
+- Added `/OSDevGrp.OSIntranet.WebApi.Tests/Host/WebApiHostFactory.cs`. It is a `WebApplicationFactory<Program>` with a runtime-generated RSA key for JWT validation, in-memory configuration, and a strict `Mock<IQueryBus>`.
+- Added `/OSDevGrp.OSIntranet.WebApi.Tests/Host/ContactsRouteTests.cs`. It is tagged `IntegrationTest` and runs 17 tests across both routes. Each test asserts one concept and is named `ContactsAsync_<Scenario>_<Result>`.
+- Removed the reflection test `ContactsAsync_WhenFilterParameterIsDeclared_LimitsLengthTo256` from `ContactsAsyncTests.cs`. The HTTP tests now cover the length limit.
+
+### Why
+
+HTTP tests check model binding and the `SchemaValidationFilter` / `ErrorHandlerFilter` chain, which unit tests bypass. Running them in-process with a strict mock keeps them free of MySQL and Graph.
+
+### What worked
+
+- The spike booted the host and returned 200 before any tests were written.
+- `ContactsRouteTests`: 34 cases (17 tests across two routes) pass.
+- The WebApi `Category=UnitTest` run passed: 1,393 tests. The route tests are tagged `IntegrationTest` and are not included in that run.
+- Production code is unchanged. `git status` shows no change to `WebApiClient.generated.cs` or `ContactController.cs`.
+
+### What didn't work
+
+- Whitespace-only filters longer than 256 characters never reach `[StringLength(256)]`. ASP.NET Core model binding turns a whitespace-only value into null first, so the plain query is dispatched. The strict mock then throws, and the request returns 500. Non-blank 257-character input returns 400 as expected.
+- I first added a manual length check in `ContactController`. The user rejected it: the `[StringLength]` attribute should handle validation, not the action body. I reverted the controller.
+
+### Decision: whitespace deviates from PRD AC2
+
+The user chose `treat_as_omitted`. A whitespace-only `filter` is treated as omitted, so it returns 200 with all contacts even when it is over 256 characters. The user approved amending PRD AC2 to match, and the PRD is updated.
+
+### What I learned
+
+- The one-assertion-per-test rule needed two rounds of fixes. Keep each route test to one concept.
+- The repo's WebApi unit tests use `ContactsAsync_...` names, so the route tests follow that convention.
+
+### What was tricky
+
+- The strict mock hides the real cause of a failure: an unexpected query shows up as a 500, not as a clear mock error.
+
+### What warrants review
+
+- `/OSDevGrp.OSIntranet.WebApi.Tests/Host/ContactsRouteTests.cs`, especially the whitespace-over-256 tests, which encode the treat-as-omitted decision.
+- `/OSDevGrp.OSIntranet.WebApi.Tests/Host/WebApiHostFactory.cs`, the JWT key setup and the strict mock.
+
+### Future work
+
+- Generated client checks now exist in `OSDevGrp.OSIntranet.Bff.ServiceGateways.Tests/WebApiClient/` (`ContactsAsyncTests.cs`, `ContactAllAsyncTests.cs`, shared `WebApiClientTestHelper.cs`). They cover a null filter being omitted and a reserved-character round-trip, using a capturing `HttpMessageHandler` through DI. The gateway `Category=UnitTest` run passed: 297 tests.
+- AC4 ordering is covered at HTTP level in `ContactsRouteTests`: display name, then external identifier, on both the omitted-filter and matching-filter paths. The route test run passed: 42 tests.
+
+## Step 5: Checking the pasted OpenAPI document against AC1
+
+**Author:** main
+
+### Prompt Context
+
+**Verbatim prompt:** /diary
+**Interpretation:** Record the latest step in the iteration 2 diary. The step is the check of the second OpenAPI paste (`Pasted text #1`, 5406 lines) against AC1. It follows the user's earlier request to "start verifiction" with the pasted OpenAPI.
+**Inferred intent:** Document that the contract was verified against the spec, and what the check does and does not prove.
+
+### What I did
+
+- Read the pasted OpenAPI 3.1.2 document, title "OS Development Group Web API", version `v1`. I searched it for `filter`, then read the operations at `/api/Contact/contacts` (around line 2432) and `/api/Contact` (around line 2521).
+- Both operations declare `filter` as an `in: query` parameter with `schema: { type: string, minLength: 0, maxLength: 256 }`. Neither is marked `required`, so the parameter is optional.
+- I did not change any code, tests, or the PRD in this step.
+
+### Why
+
+AC1 requires the `filter` parameter in the published contract to be optional, with a 0 to 256 length bound. The earlier paste already showed this. Checking a second document gives more confidence that the contract is stable.
+
+### What worked
+
+The two operations show the same `filter` definition. That matches the attribute `[StringLength(256)]` in `ContactController` and the generated client.
+
+### What didn't work
+
+Nothing failed in this step.
+
+### What I learned
+
+The paste has no build metadata or commit hash, so it does not show which build produced it. The check confirms the contract shape, not a specific build.
+
+### What was tricky
+
+The OpenAPI schema says `minLength: 0`, but it cannot express the whitespace-only behaviour. That behaviour comes from model binding and is covered only by the route tests in Step 4.
+
+### What warrants review
+
+- Compare the `filter` definitions in the paste (lines 2432-2520) with `ContactController.ContactsAsync` and the generated client `WebApiClient.generated.cs`.
+- Confirm that AC2's whitespace decision is the one the team wants, since OpenAPI cannot express it.
+
+### Future work
+
+- If the team needs proof that a specific build matches, regenerate the OpenAPI document from that build and compare it against this paste.
+
+## Step 6: Verifying the OpenAPI and AC2 checks, then rerunning the full unit suite
+
+**Author:** main
+
+### Prompt Context
+
+**Verbatim prompt:** Should we rerun the full test suite?
+**Interpretation:** Before closing iteration 2, rerun the solution's unit suite to confirm the current state after the OpenAPI check and the route test review.
+**Inferred intent:** Confirm that iteration 2 is green across the solution and that the diary's test numbers are accurate.
+
+### What I did
+
+- Compared the pasted OpenAPI `filter` definitions with the controller and the generated client. [ContactController.cs](/home/os/osdevgrp/OSDevGrp.OSIntranet.Applications/OSDevGrp.OSIntranet.WebApi/Controllers/ContactController.cs:125) has `[StringLength(256)] string filter = null`. [WebApiClient.generated.cs](/home/os/osdevgrp/OSDevGrp.OSIntranet.Applications/OSDevGrp.OSIntranet.WebApi.ClientApi/WebApiClient.generated.cs:332) has `string? filter`. Both match the paste.
+- Ran the `ContactsRouteTests` integration tests. All 42 passed.
+- Ran the full solution unit suite with `dotnet test OSDevGrp.OSIntranet.Applications.sln -p:SolutionDir=/home/os/osdevgrp/OSDevGrp.OSIntranet.Applications/ --filter "Category=UnitTest"`. It took about 25 minutes and every project passed.
+
+### Why
+
+The OpenAPI and AC2 checks were review items, not runtime checks. Running the route tests and the full unit suite confirms that the current tree is green.
+
+### What worked
+
+- All 9 unit-test projects passed with 0 failures: Bff.ServiceGateways 297, Core 776, Repositories 340, Bff.DomainServices 2,367, WebApi 1,393, Mvc 3,123, Domain 2,643, Bff.WebApi 886, and BusinessLogic 6,533.
+- The postbuild regeneration left `WebApiClient.generated.cs` unchanged. `git status` shows only the iteration 2 files.
+
+### What didn't work
+
+The first route-test run failed during the build. The postbuild step could not find the solution directory:
+
+```
+at OSDevGrp.OSIntranet.WebApi.PostBuild.PostBuildExecutorContext.get_SolutionDirectory() in .../PostBuildExecutorContext.cs:line 72
+error MSB3073: The command "dotnet .../OSDevGrp.OSIntranet.WebApi.dll postbuild --solutionDir *Undefined*" exited with code 134.
+```
+
+Passing `-p:SolutionDir=/home/os/osdevgrp/OSDevGrp.OSIntranet.Applications/` fixed it.
+
+### What I learned
+
+- The `WebApi.Tests` project's `Category=UnitTest` count is 1,393. The route tests are tagged `IntegrationTest`, so they are excluded from that run.
+- Step 4 says 1,427 tests "including the route tests". That number is wrong. Step 4 is left as written because this diary's older entries should not be edited. This step is the correction.
+
+### What was tricky
+
+- The `SolutionDir` requirement is not obvious. A plain `dotnet test` on the WebApi test project fails during the postbuild step, and the error message does not point at the missing property.
+- The full suite runs for about 25 minutes, mostly in Domain.Tests (11 min) and BusinessLogic.Tests (14 min).
+
+### What warrants review
+
+- The Step 4 count of 1,427 should be read as 1,393 unit tests plus 42 integration tests in the route suite, which is a different set.
+- `/OSDevGrp.OSIntranet.WebApi.Tests/Host/ContactsRouteTests.cs` still encodes the treat-as-omitted decision for whitespace-only values over 256 characters.
+
+### Future work
+
+- Commit the iteration once the user chooses the commit split. Include this diary with the code it documents.

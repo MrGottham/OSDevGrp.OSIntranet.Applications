@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -191,17 +189,6 @@ namespace OSDevGrp.OSIntranet.WebApi.Tests.Controllers.ContactController
             ActionResult<IEnumerable<ContactModel>> result = await sut.ContactsAsync("no-match");
 
             Assert.That(((IEnumerable<ContactModel>) ((OkObjectResult) result.Result).Value), Is.Empty);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void ContactsAsync_WhenFilterParameterIsDeclared_LimitsLengthTo256()
-        {
-            StringLengthAttribute attribute = typeof(Controller).GetMethod(nameof(Controller.ContactsAsync))
-                .GetParameters().Single(parameter => parameter.Name == "filter")
-                .GetCustomAttribute<StringLengthAttribute>();
-
-            Assert.That(attribute?.MaximumLength, Is.EqualTo(256));
         }
     }
 }

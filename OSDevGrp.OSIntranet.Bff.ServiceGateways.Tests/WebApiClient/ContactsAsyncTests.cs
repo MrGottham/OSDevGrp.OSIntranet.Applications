@@ -1,0 +1,36 @@
+using NUnit.Framework;
+using OSDevGrp.OSIntranet.WebApi.ClientApi;
+using System.Web;
+using static OSDevGrp.OSIntranet.Bff.ServiceGateways.Tests.WebApiClient.WebApiClientTestHelper;
+
+namespace OSDevGrp.OSIntranet.Bff.ServiceGateways.Tests.WebApiClient;
+
+[TestFixture]
+public class ContactsAsyncTests
+{
+    private const string ReservedCharactersFilter = "Ole & Co/ø+1 ?#%=";
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ContactsAsync_WhenFilterIsNull_OmitsQueryString()
+    {
+        CapturingHttpMessageHandler handler = new();
+        IWebApiClient sut = CreateSut(handler);
+
+        await sut.ContactsAsync(null, ApiVersions.Version1_0, CancellationToken.None);
+
+        Assert.That(handler.RequestUri?.ToString(), Is.EqualTo("http://localhost/api/Contact/contacts"));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ContactsAsync_WhenFilterContainsReservedCharacters_RoundTripsFilter()
+    {
+        CapturingHttpMessageHandler handler = new();
+        IWebApiClient sut = CreateSut(handler);
+
+        await sut.ContactsAsync(ReservedCharactersFilter, ApiVersions.Version1_0, CancellationToken.None);
+
+        Assert.That(HttpUtility.ParseQueryString(handler.RequestUri?.Query ?? string.Empty)["filter"], Is.EqualTo(ReservedCharactersFilter));
+    }
+}
