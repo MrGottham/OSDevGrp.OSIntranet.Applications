@@ -358,3 +358,42 @@ The PRD is the acceptance source. It must not contradict the tests or the record
 
 - Optional: regenerate the OpenAPI document from a build and compare it with the pasted document (Step 5 future work).
 
+## Step 8: Generated OpenAPI check for AC1
+
+**Author:** main
+
+### Prompt Context
+
+**Verbatim prompt:** "More open items", then "generate"
+**Interpretation:** Verify AC1 from the OpenAPI document the current build generates, instead of relying on the earlier paste.
+**Inferred intent:** Close the last open item without needing a fresh paste from the user.
+
+### What I did
+
+- Added a temporary host test that read `/api/swagger/v1/swagger.json` through `WebApiHostFactory`, ran it once, and then deleted it. No file was committed.
+- Checked the `filter` parameter on both routes. Each has `in: query`, `schema: { type: string, minLength: 0, maxLength: 256 }`, and no `required` flag.
+
+### Why
+
+AC1 needs the published contract to match. The build generates the OpenAPI document in memory only, so the host test was the only way to read it without a paste.
+
+### What worked
+
+- The dump test passed, and both operations matched AC1.
+
+### What didn't work
+
+- Nothing failed in this step.
+
+### What I learned
+
+- `Startup.cs` serves the Swagger document at `/api/swagger/{documentName}/swagger.json`, which the Pages `Index.cshtml` also uses.
+
+### What warrants review
+
+- Nothing new. This check confirms the contract only for the code at this commit.
+
+### Future work
+
+- None for this task. Re-run the dump if the controller's `filter` attribute changes.
+
