@@ -21,7 +21,7 @@ internal class ContactGateway : ServiceGatewayBase, IContactGateway
     {
         try
         {
-            return await WebApiClient.ContactsAsync(ApiVersions.Version1_0, cancellationToken);
+            return await WebApiClient.ContactsAsync(null, ApiVersions.Version1_0, cancellationToken);
         }
         catch (WebApiClientException<ErrorModel> ex)
         {

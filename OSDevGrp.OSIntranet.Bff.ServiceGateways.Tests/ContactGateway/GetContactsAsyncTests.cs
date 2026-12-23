@@ -39,6 +39,7 @@ public class GetContactsAsyncTests
         await sut.GetContactsAsync();
 
         _webApiClientMock!.Verify(m => m.ContactsAsync(
+                It.Is<string?>(value => value == null),
                 It.Is<string>(value => value == ApiVersions.Version1_0),
                 It.IsAny<CancellationToken>()),
             Times.Once);
@@ -54,6 +55,7 @@ public class GetContactsAsyncTests
         await sut.GetContactsAsync(cancellationToken);
 
         _webApiClientMock!.Verify(m => m.ContactsAsync(
+                It.Is<string?>(value => value == null),
                 It.Is<string>(value => value == ApiVersions.Version1_0),
                 It.Is<CancellationToken>(value => value == cancellationToken)),
             Times.Once);
@@ -99,12 +101,12 @@ public class GetContactsAsyncTests
     {
         if (exception != null)
         {
-            _webApiClientMock!.Setup(m => m.ContactsAsync(It.Is<string>(value => value == ApiVersions.Version1_0), It.IsAny<CancellationToken>()))
+            _webApiClientMock!.Setup(m => m.ContactsAsync(It.IsAny<string?>(), It.Is<string>(value => value == ApiVersions.Version1_0), It.IsAny<CancellationToken>()))
                 .Throws(exception);
         }
         else
         {
-            _webApiClientMock!.Setup(m => m.ContactsAsync(It.Is<string>(value => value == ApiVersions.Version1_0), It.IsAny<CancellationToken>()))
+            _webApiClientMock!.Setup(m => m.ContactsAsync(It.IsAny<string?>(), It.Is<string>(value => value == ApiVersions.Version1_0), It.IsAny<CancellationToken>()))
                 .Returns(Task.FromResult(contactModels ?? CreateContactModels()));
         }
 

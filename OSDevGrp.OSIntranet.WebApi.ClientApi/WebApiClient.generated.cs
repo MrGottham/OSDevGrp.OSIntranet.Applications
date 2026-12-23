@@ -329,24 +329,24 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>OK</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactsAsync(string api_version);
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactsAsync(string? filter, string api_version);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>OK</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactsAsync(string api_version, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactsAsync(string? filter, string api_version, System.Threading.CancellationToken cancellationToken);
 
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>OK</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string api_version);
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string? filter, string api_version);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>OK</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string api_version, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string? filter, string api_version, System.Threading.CancellationToken cancellationToken);
 
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>Success</returns>
@@ -3771,16 +3771,16 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>OK</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactsAsync(string api_version)
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactsAsync(string? filter, string api_version)
         {
-            return ContactsAsync(api_version, System.Threading.CancellationToken.None);
+            return ContactsAsync(filter, api_version, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>OK</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactsAsync(string api_version, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactsAsync(string? filter, string api_version, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -3799,6 +3799,12 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
                 
                     // Operation Path: "api/Contact/contacts"
                     urlBuilder_.Append("api/Contact/contacts");
+                    urlBuilder_.Append('?');
+                    if (filter != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("filter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(filter, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -3887,16 +3893,16 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>OK</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string api_version)
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string? filter, string api_version)
         {
-            return ContactAllAsync(api_version, System.Threading.CancellationToken.None);
+            return ContactAllAsync(filter, api_version, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <param name="api_version">API version (default: 1.0)</param>
         /// <returns>OK</returns>
         /// <exception cref="WebApiClientException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string api_version, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContactModel>> ContactAllAsync(string? filter, string api_version, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -3915,6 +3921,12 @@ namespace OSDevGrp.OSIntranet.WebApi.ClientApi
                 
                     // Operation Path: "api/Contact"
                     urlBuilder_.Append("api/Contact");
+                    urlBuilder_.Append('?');
+                    if (filter != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("filter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(filter, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

@@ -120,7 +120,10 @@ namespace OSDevGrp.OSIntranet.WebApi.Controllers
         [HttpGet]
         [HttpGet("contacts")]
         [Authorize(Policy = Policies.ContactsFromExternalProviderPolicy)]
-        public async Task<ActionResult<IEnumerable<ContactModel>>> ContactsAsync()
+        public async Task<ActionResult<IEnumerable<ContactModel>>> ContactsAsync(
+            [FromQuery]
+            [StringLength(256)]
+            string filter = null)
         {
             IRefreshableToken refreshableToken = GetMicrosoftToken();
             if (refreshableToken == null)
@@ -128,9 +131,26 @@ namespace OSDevGrp.OSIntranet.WebApi.Controllers
                 return Unauthorized();
             }
 
-            IGetContactCollectionQuery query = CreateContactQuery<GetContactCollectionQuery>(refreshableToken);
+            IEnumerable<IContact> contacts;
+            if (string.IsNullOrWhiteSpace(filter))
+            {
+                IGetContactCollectionQuery query = CreateContactQuery<GetContactCollectionQuery>(refreshableToken);
 
-            IEnumerable<IContact> contacts = await _queryBus.QueryAsync<IGetContactCollectionQuery, IEnumerable<IContact>>(query);
+                contacts = await _queryBus.QueryAsync<IGetContactCollectionQuery, IEnumerable<IContact>>(query);
+            }
+            else
+            {
+                IGetMatchingContactCollectionQuery query = CreateContactQuery<GetMatchingContactCollectionQuery>(refreshableToken);
+                query.SearchFor = filter;
+                query.SearchWithinName = true;
+                query.SearchWithinMailAddress = true;
+                query.SearchWithinPrimaryPhone = true;
+                query.SearchWithinSecondaryPhone = true;
+                query.SearchWithinHomePhone = true;
+                query.SearchWithinMobilePhone = true;
+
+                contacts = await _queryBus.QueryAsync<IGetMatchingContactCollectionQuery, IEnumerable<IContact>>(query);
+            }
 
             return new OkObjectResult(ConvertContacts(contacts));
         }
