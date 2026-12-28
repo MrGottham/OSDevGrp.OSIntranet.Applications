@@ -53,7 +53,7 @@ export default class AccountingService extends ServiceBase {
         throw await this.generateError(response);
     }
 
-    async getAccountSummary(accountingNumber, accountNumber, isoDateString) {
+    async getAccountSummary(accountingNumber, accountNumber, calendarDate) {
         if (accountingNumber === undefined || accountingNumber === null) {
             throw new Error('Accounting number is required.');
         }
@@ -62,11 +62,11 @@ export default class AccountingService extends ServiceBase {
             throw new Error('Account number is required.');
         }
 
-        if (isoDateString === undefined || isoDateString === null) {
-            throw new Error('ISO date string is required.');
+        if (calendarDate === undefined || calendarDate === null) {
+            throw new Error('Calendar date is required.');
         }
 
-        const response = await fetch(this.resolveEndpoint(`/api/accounting/${accountingNumber}/accounts/${accountNumber}/summary?statusDate=${isoDateString}`), { credentials: 'include' });
+        const response = await fetch(this.resolveEndpoint(`/api/accounting/${accountingNumber}/accounts/${accountNumber}/summary?statusDate=${encodeURIComponent(calendarDate)}`), { credentials: 'include' });
         if (response.ok) {
             return await response.json();
         }
@@ -74,7 +74,7 @@ export default class AccountingService extends ServiceBase {
         throw await this.generateError(response);
     }
 
-    async getBudgetAccountSummary(accountingNumber, budgetAccountNumber, isoDateString) {
+    async getBudgetAccountSummary(accountingNumber, budgetAccountNumber, calendarDate) {
         if (accountingNumber === undefined || accountingNumber === null) {
             throw new Error('Accounting number is required.');
         }
@@ -83,11 +83,11 @@ export default class AccountingService extends ServiceBase {
             throw new Error('Budget account number is required.');
         }
 
-        if (isoDateString === undefined || isoDateString === null) {
-            throw new Error('ISO date string is required.');
+        if (calendarDate === undefined || calendarDate === null) {
+            throw new Error('Calendar date is required.');
         }
 
-        const response = await fetch(this.resolveEndpoint(`/api/accounting/${accountingNumber}/budgetaccounts/${budgetAccountNumber}/summary?statusDate=${isoDateString}`), { credentials: 'include' });
+        const response = await fetch(this.resolveEndpoint(`/api/accounting/${accountingNumber}/budgetaccounts/${budgetAccountNumber}/summary?statusDate=${encodeURIComponent(calendarDate)}`), { credentials: 'include' });
         if (response.ok) {
             return await response.json();
         }
@@ -95,7 +95,7 @@ export default class AccountingService extends ServiceBase {
         throw await this.generateError(response);
     }
 
-    async getContactAccountSummary(accountingNumber, contactAccountNumber, isoDateString) {
+    async getContactAccountSummary(accountingNumber, contactAccountNumber, calendarDate) {
         if (accountingNumber === undefined || accountingNumber === null) {
             throw new Error('Accounting number is required.');
         }
@@ -104,11 +104,11 @@ export default class AccountingService extends ServiceBase {
             throw new Error('Contact account number is required.');
         }
 
-        if (isoDateString === undefined || isoDateString === null) {
-            throw new Error('ISO date string is required.');
+        if (calendarDate === undefined || calendarDate === null) {
+            throw new Error('Calendar date is required.');
         }
 
-        const response = await fetch(this.resolveEndpoint(`/api/accounting/${accountingNumber}/contactaccounts/${contactAccountNumber}/summary?statusDate=${isoDateString}`), { credentials: 'include' });
+        const response = await fetch(this.resolveEndpoint(`/api/accounting/${accountingNumber}/contactaccounts/${contactAccountNumber}/summary?statusDate=${encodeURIComponent(calendarDate)}`), { credentials: 'include' });
         if (response.ok) {
             return await response.json();
         }
