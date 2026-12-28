@@ -1,6 +1,6 @@
 # PRD: Show account summaries for the selected posting date
 
-**Status:** Draft for review. Implementation is not approved.
+**Status:** Implemented. Closed out in [the closeout diary](../../docs/diary/2026-12-28-bff-account-summary-status-date-closeout.md).
 
 ## Problem
 
