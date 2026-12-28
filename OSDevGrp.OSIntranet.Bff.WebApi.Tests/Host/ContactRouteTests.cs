@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi;
 using Moq;
 using NUnit.Framework;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces.Exceptions;
@@ -22,6 +25,9 @@ public class ContactRouteTests
     private const string UpstreamForbiddenMessage = "Upstream forbidden message that must not reach the client.";
     private const string UpstreamNotFoundMessage = "Upstream not found message that must not reach the client.";
     private const string ProblemJsonMediaType = "application/problem+json";
+    private const string FilterMarker = "9c1e";
+    private const string EncodedFilterWithMarker = "privacy%20marker%20" + FilterMarker;
+    private static readonly string TooLongFilterWithMarker = new string('a', ValidationValues.ContactFilterMaxLength) + FilterMarker;
 
     #endregion
 
@@ -96,6 +102,69 @@ public class ContactRouteTests
         _ = await GetAsync(factory, $"{route}?filter={new string('a', ValidationValues.ContactFilterMaxLength)}");
 
         Assert.That(receivedFilters.Single()?.Length, Is.EqualTo(ValidationValues.ContactFilterMaxLength));
+    }
+
+    [TestCase(ContactsRoute)]
+    [TestCase(ContactAliasRoute)]
+    [Category("IntegrationTest")]
+    public async Task GetContacts_WhenFilterIsMaximumLengthWhitespace_ForwardsWhitespaceToGateway(string route)
+    {
+        List<string?> receivedFilters = [];
+        using WebApiHostFactory factory = CreateContactsFactory(receivedFilters);
+        _ = await GetAsync(factory, $"{route}?filter={Uri.EscapeDataString(new string(' ', ValidationValues.ContactFilterMaxLength))}");
+
+        Assert.That(receivedFilters, Is.EqualTo(new[] { new string(' ', ValidationValues.ContactFilterMaxLength) }));
+    }
+
+    [TestCase(ContactsRoute)]
+    [TestCase(ContactAliasRoute)]
+    [Category("IntegrationTest")]
+    public async Task GetContacts_WhenAuthorized_ReturnsNoStoreCacheControl(string route)
+    {
+        using WebApiHostFactory factory = CreateContactsFactory(new List<string?>());
+        using HttpResponseMessage response = await GetAsync(factory, route);
+
+        Assert.That(response.Headers.CacheControl?.NoStore, Is.True);
+    }
+
+    [TestCase(ContactsRoute)]
+    [TestCase(ContactAliasRoute)]
+    [Category("IntegrationTest")]
+    public async Task GetOpenApiDocument_WhenContactRoute_DescribesFilterAsQueryParameter(string route)
+    {
+        IOpenApiParameter? filter = await GetOpenApiFilterParameterAsync(route);
+
+        Assert.That(filter?.In, Is.EqualTo(ParameterLocation.Query));
+    }
+
+    [TestCase(ContactsRoute)]
+    [TestCase(ContactAliasRoute)]
+    [Category("IntegrationTest")]
+    public async Task GetOpenApiDocument_WhenContactRoute_DescribesFilterAsOptional(string route)
+    {
+        IOpenApiParameter? filter = await GetOpenApiFilterParameterAsync(route);
+
+        Assert.That(filter?.Required, Is.False);
+    }
+
+    [TestCase(ContactsRoute)]
+    [TestCase(ContactAliasRoute)]
+    [Category("IntegrationTest")]
+    public async Task GetOpenApiDocument_WhenContactRoute_DescribesFilterMinLengthAsZero(string route)
+    {
+        IOpenApiParameter? filter = await GetOpenApiFilterParameterAsync(route);
+
+        Assert.That(filter?.Schema?.MinLength, Is.EqualTo(ValidationValues.ContactFilterMinLength));
+    }
+
+    [TestCase(ContactsRoute)]
+    [TestCase(ContactAliasRoute)]
+    [Category("IntegrationTest")]
+    public async Task GetOpenApiDocument_WhenContactRoute_DescribesFilterMaxLengthAsMaximumFilterLength(string route)
+    {
+        IOpenApiParameter? filter = await GetOpenApiFilterParameterAsync(route);
+
+        Assert.That(filter?.Schema?.MaxLength, Is.EqualTo(ValidationValues.ContactFilterMaxLength));
     }
 
     [TestCase(ContactsRoute)]
@@ -353,9 +422,40 @@ public class ContactRouteTests
         factory.ContactGatewayMock.Verify(gateway => gateway.GetUpcomingBirthdaysAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [TestCase(ContactsRoute)]
+    [TestCase(ContactAliasRoute)]
+    [Category("IntegrationTest")]
+    public async Task GetContacts_WhenFilterContainsMarker_DoesNotReturnMarkerInResponse(string route)
+    {
+        using WebApiHostFactory factory = CreateContactsFactory(new List<string?>());
+        using HttpResponseMessage response = await GetAsync(factory, route + "?filter=" + EncodedFilterWithMarker);
+
+        Assert.That(await response.Content.ReadAsStringAsync(), Does.Not.Contain(FilterMarker));
+    }
+
+    [TestCase(ContactsRoute)]
+    [TestCase(ContactAliasRoute)]
+    [Category("IntegrationTest")]
+    public async Task GetContacts_WhenFilterTooLong_DoesNotReturnMarkerInResponse(string route)
+    {
+        using WebApiHostFactory factory = CreateContactsFactory(new List<string?>());
+        using HttpResponseMessage response = await GetAsync(factory, route + "?filter=" + TooLongFilterWithMarker);
+
+        Assert.That(await response.Content.ReadAsStringAsync(), Does.Not.Contain(FilterMarker));
+    }
+
     #endregion
 
     #region Methods
+
+    private static async Task<IOpenApiParameter?> GetOpenApiFilterParameterAsync(string route)
+    {
+        using WebApiHostFactory factory = CreateFactory();
+        IOpenApiDocumentProvider documentProvider = factory.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>(ProgramHelper.GetOpenApiDocumentName());
+        OpenApiDocument document = await documentProvider.GetOpenApiDocumentAsync();
+
+        return document.Paths[route].Operations[HttpMethod.Get].Parameters?.SingleOrDefault(parameter => parameter.Name == "filter");
+    }
 
     private static WebApiHostFactory CreateFactory()
     {

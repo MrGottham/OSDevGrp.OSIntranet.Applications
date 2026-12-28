@@ -100,21 +100,21 @@ public static class FixtureExtensions
 
         return
         [
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)]),
-            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length - 1)])
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)]),
+            fixture.CreateAccountModel(random, accountingIdentificationModel: accountingIdentificationModel, accountGroupModel: accountGroupModels[random.Next(0, accountGroupModels.Length)])
         ];
     }
 
