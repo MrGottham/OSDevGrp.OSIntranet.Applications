@@ -64,13 +64,16 @@ public class AccountingRouteTests
     }
 
     [TestCase(AccountsSegment)]
+    [TestCase(BudgetAccountsSegment)]
     [TestCase(ContactAccountsSegment)]
     [Category("IntegrationTest")]
     public async Task GetAccountSummary_WhenStatusDateIsCalendarDate_ReturnsBalanceForThatDate(string routeSegment)
     {
         using WebApiHostFactory factory = CreateFactory();
         using HttpResponseMessage response = await GetAsync(factory, SummaryRoute(routeSegment, CalendarDate));
-        string balance = await ReadBalanceAsync(response);
+        string balance = routeSegment == BudgetAccountsSegment
+            ? await ReadBudgetPostedAsync(response)
+            : await ReadBalanceAsync(response);
 
         Assert.That(balance, Does.Contain(CalendarDateBalance).And.Not.Contain(PreviousCalendarDateBalance));
     }
@@ -199,6 +202,11 @@ public class AccountingRouteTests
             valuesAtStatusDate["balance"] = balance;
         }
 
+        if (node["valuesForMonthOfStatusDate"] is JsonObject valuesForMonthOfStatusDate)
+        {
+            valuesForMonthOfStatusDate["posted"] = balance;
+        }
+
         return new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(node.ToJsonString(), Encoding.UTF8, "application/json")
@@ -221,6 +229,15 @@ public class AccountingRouteTests
         string formattedBalance = document.RootElement.GetProperty("valuesAtStatusDate").GetProperty("balance").GetProperty("value").GetString()!;
 
         return new string(formattedBalance.Where(char.IsDigit).ToArray());
+    }
+
+    private static async Task<string> ReadBudgetPostedAsync(HttpResponseMessage response)
+    {
+        await using Stream body = await response.Content.ReadAsStreamAsync();
+        using JsonDocument document = await JsonDocument.ParseAsync(body);
+        string formattedPosted = document.RootElement.GetProperty("valuesForMonthOfStatusDate").GetProperty("posted").GetProperty("value").GetString()!;
+
+        return new string(formattedPosted.Where(char.IsDigit).ToArray());
     }
 
     #endregion

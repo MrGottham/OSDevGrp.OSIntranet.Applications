@@ -181,3 +181,39 @@ Check that `TimeZoneInfo.Utc` is the right choice for the expected date, and tha
 ### Future work
 
 Step 2 still describes the earlier hand-written clock. It is left as is because the diary is historical. A future step could add a test that uses a non-UTC `LocalTimeZone` to cover the offset conversion directly.
+
+## Step 5: Cover the December 28 balance on the budget account route
+
+**Author:** main
+
+### Prompt Context
+
+**Verbatim prompt:** go
+
+**Interpretation:** Implement the planned budget balance coverage for the `budgetaccounts` summary route.
+
+**Inferred intent:** Close the acceptance-criteria 2 gap that Step 2 left open for the budget route.
+
+### What I did
+
+The budget summary has no `valuesAtStatusDate`. Its balance is the `posted` value of `valuesForMonthOfStatusDate`. In [AccountingRouteTests.cs](../../OSDevGrp.OSIntranet.Bff.WebApi.Tests/Host/AccountingRouteTests.cs), `RespondWithAccountSummary` now sets that `posted` value from the same date-keyed balance as the other routes. I added `ReadBudgetPostedAsync` to read it, and `budgetaccounts` now runs in `GetAccountSummary_WhenStatusDateIsCalendarDate_ReturnsBalanceForThatDate`.
+
+### What worked
+
+The focused `AccountingRouteTests` pass (18 of 18, up from 17). The full host integration set passes (39 of 39). The BFF `UnitTest` category is unchanged at 886 of 886.
+
+### What didn't work
+
+Nothing failed.
+
+### What I learned
+
+`BudgetAccountSummaryResponseDto` exposes budget and posted values per period, not one balance. The posted value for the status month is the closest equivalent to the account balance.
+
+### What warrants review
+
+Check that the budget case asserts the December 28 `posted` value and rejects the December 27 value. I did not run a mutation check that breaks the fixture's date keying, so that negative case rests on reading the assertion.
+
+### Future work
+
+The PRD status line still reads "Draft for review". Closing the PRD is a separate iteration (option D).
