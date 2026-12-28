@@ -23,6 +23,8 @@ We gona create tests for functionality in the following projects:
 
 ## Filtering contacts from the backend WebApi
 
+Status: closed. See [2026-12-28-bff-filter-contacts-closeout.md](./docs/diary/2026-12-28-bff-filter-contacts-closeout.md).
+
 ### Business goal
 
 The backend WebApi `OSDevGrp.OSIntranet.WebApi` now supports filtering contacts at the `GET api/Contact/contacts` endpoint with the optional query parameter `filter`.
