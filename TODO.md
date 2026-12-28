@@ -4,40 +4,36 @@
 
 We gona implement logic in the following projects:
 
-* OSDevGrp.OSIntranet.WebApi
-* OSDevGrp.OSIntranet.WebApi.ClientApi
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces
+* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.WebApi
+* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.WebApi.ClientApi
+* OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces
 * OSDevGrp.OSIntranet.Bff.ServiceGateways
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.DomainServices
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.WebApi
+* OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces
+* OSDevGrp.OSIntranet.Bff.DomainServices
+* OSDevGrp.OSIntranet.Bff.WebApi
 * **OUT-OF-SCOPE**: osdevgrp.osintranet.react
 
 We gona create tests for functionality in the following projects:
 
-* OSDevGrp.OSIntranet.WebApi.Tests
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.ServiceGateways.TestData
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.ServiceGateways.Tests
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.DomainServices.Tests
-* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.Bff.WebApi.Tests
+* **OUT-OF-SCOPE**: OSDevGrp.OSIntranet.WebApi.Tests
+* OSDevGrp.OSIntranet.Bff.ServiceGateways.TestData
+* OSDevGrp.OSIntranet.Bff.ServiceGateways.Tests
+* OSDevGrp.OSIntranet.Bff.DomainServices.Tests
+* OSDevGrp.OSIntranet.Bff.WebApi.Tests
 
 ## Filtering contacts from the backend WebApi
 
 ### Business goal
 
-The domain model `Contact` in `OSDevGrp.OSIntranet.Domain` supports filtering using the method `IsMatch`. The query handler `GetMatchingContactCollectionQueryHandler` at `OSDevGrp.OSIntranet.BusinessLogic` supports getting contacts and filtering them based on values in the `IGetMatchingContactCollectionQuery`.
+The backend WebApi `OSDevGrp.OSIntranet.WebApi` now supports filtering contacts at the `GET api/Contact/contacts` endpoint with the optional query parameter `filter`.
 
-At the backend WebApi `OSDevGrp.OSIntranet.WebApi` we want to take advance of this filtering possibilities. We want to have an optional query filter parameter on the endpoint which gets contacts `ContactsAsync`. When the optional query filter parameter is a null, empty or whitespace string we gona use the existing logic. When the optional query filter parameter is sets we gona use the `IGetMatchingContactCollectionQuery` with the filter and all search options set to true.
-
-From the contact service gateway in the Backend for Frontend applicaiton for now we just gona send null as the filter.
-
-[TBD]
+At the Backend for Frontend application we want support for filtering contacts when getting them. This includes an optional query parameter named `filter` at the endpoints `GET api/contact` and `GET api/contact/contacts` so the filter can be provided fra the React application.
 
 ### Acceptance criterias
 
-* `ContactsAsync` has an optional query parameter named `filter`
-* The optional query parameter has a min length equal to 0
-* The optional query parameter has a max length equal to 256
-* `ContactsAsync` uses the existing logic when the option query parameter is null, empty or whitespace
-* `ContactsAsync` uses the `GetMatchingContactCollectionQueryHandler` when the optional query parameter is set
-* `GetMatchingContactCollectionQueryHandler` is executed with as `IGetMatchingContactCollectionQuery` including the optional query parameter and all serach options set to true
+* `GetContactsAsync` at `IContactGateway` has a nullable string named `filter` to provide the filter
+* `GetContactsAsync` at `ContactGateway` calls the `ContactsAsync` at `IWebApiClient` with the provided filter even when it is null, empty or whitespace
+* `ContactsRequest` in `OSDevGrp.OSIntranet.Bff.DomainServices` has a nullable string property named `Filter` initialized by the constructor
+* `ContactsFeature` in `OSDevGrp.OSIntranet.Bff.DomainServices` calls `GetContactsAsync` at `IContactGateway` with the filter provided by `ContactsRequest` even when it is null, empty or whitespace
+* `ContactAsync` at `ContactController` has a nullable string named `filter` which has the default value null; the filter has a minimum length of 0 and a maximum length of 256
+* `ContactAsync` at `ContactController` initializes the `ContactsRequest` with the provided filter even when it is null, empty or whitespace
