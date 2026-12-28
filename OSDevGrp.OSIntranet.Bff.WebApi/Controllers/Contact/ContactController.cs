@@ -6,6 +6,7 @@ using OSDevGrp.OSIntranet.Bff.DomainServices.Features.Queries.Contact.UpcomingBi
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Cqs;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces.SecurityContext;
 using OSDevGrp.OSIntranet.Bff.WebApi.Controllers.Contact.Dtos;
+using OSDevGrp.OSIntranet.Bff.WebApi.ModelBinders;
 using OSDevGrp.OSIntranet.Bff.WebApi.Security;
 using OSDevGrp.OSIntranet.Bff.WebApi.Shared;
 using System.ComponentModel.DataAnnotations;
@@ -45,11 +46,11 @@ public class ContactController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Unauthorized, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Forbidden, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.InternalServerError, MediaTypeNames.Application.ProblemJson)]
-    public async Task<IActionResult> ContactsAsync([FromServices] IQueryFeature<ContactsRequest, ContactsResponse> queryFeature, CancellationToken cancellationToken)
+    public async Task<IActionResult> ContactsAsync([FromServices] IQueryFeature<ContactsRequest, ContactsResponse> queryFeature, CancellationToken cancellationToken, [FromQuery][ModelBinder(typeof(RawQueryStringModelBinder))][MinLength(ValidationValues.ContactFilterMinLength)][MaxLength(ValidationValues.ContactFilterMaxLength)] string? filter = null)
     {
         ISecurityContext securityContext = await _securityContextProvider.GetCurrentSecurityContextAsync(cancellationToken);
 
-        ContactsRequest request = new ContactsRequest(Guid.NewGuid(), _formatProvider, securityContext, null);
+        ContactsRequest request = new ContactsRequest(Guid.NewGuid(), _formatProvider, securityContext, filter);
         ContactsResponse response = await queryFeature.ExecuteAsync(request, cancellationToken);
 
         return Ok(ContactsResponseDto.Map(response));

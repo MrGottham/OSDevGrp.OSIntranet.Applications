@@ -33,4 +33,28 @@ public class ContactsAsyncTests
 
         Assert.That(HttpUtility.ParseQueryString(handler.RequestUri?.Query ?? string.Empty)["filter"], Is.EqualTo(ReservedCharactersFilter));
     }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ContactsAsync_WhenFilterIsEmpty_SendsEmptyFilterQueryParameter()
+    {
+        CapturingHttpMessageHandler handler = new();
+        IWebApiClient sut = CreateSut(handler);
+
+        await sut.ContactsAsync(string.Empty, ApiVersions.Version1_0, CancellationToken.None);
+
+        Assert.That(HttpUtility.ParseQueryString(handler.RequestUri?.Query ?? string.Empty)["filter"], Is.EqualTo(string.Empty));
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ContactsAsync_WhenFilterIsWhitespace_SendsWhitespaceFilterUnchanged()
+    {
+        CapturingHttpMessageHandler handler = new();
+        IWebApiClient sut = CreateSut(handler);
+
+        await sut.ContactsAsync("   ", ApiVersions.Version1_0, CancellationToken.None);
+
+        Assert.That(HttpUtility.ParseQueryString(handler.RequestUri?.Query ?? string.Empty)["filter"], Is.EqualTo("   "));
+    }
 }

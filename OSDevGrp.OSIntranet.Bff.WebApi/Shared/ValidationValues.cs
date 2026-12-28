@@ -136,4 +136,6 @@ internal static class ValidationValues
     internal const int ContactMailAddressMinLength = 0;
     internal const int ContactMailAddressMaxLength = 256;
     internal const string ContactMailAddressRegexPattern = @"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$";
+    internal const int ContactFilterMinLength = 0;
+    internal const int ContactFilterMaxLength = 256;
 }

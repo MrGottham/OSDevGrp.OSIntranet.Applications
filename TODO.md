@@ -35,5 +35,5 @@ At the Backend for Frontend application we want support for filtering contacts w
 * `GetContactsAsync` at `ContactGateway` calls the `ContactsAsync` at `IWebApiClient` with the provided filter even when it is null, empty or whitespace
 * `ContactsRequest` in `OSDevGrp.OSIntranet.Bff.DomainServices` has a nullable string property named `Filter` initialized by the constructor
 * `ContactsFeature` in `OSDevGrp.OSIntranet.Bff.DomainServices` calls `GetContactsAsync` at `IContactGateway` with the filter provided by `ContactsRequest` even when it is null, empty or whitespace
-* `ContactAsync` at `ContactController` has a nullable string named `filter` which has the default value null; the filter has a minimum length of 0 and a maximum length of 256
-* `ContactAsync` at `ContactController` initializes the `ContactsRequest` with the provided filter even when it is null, empty or whitespace
+* `ContactsAsync` at `ContactController` has a nullable string named `filter` which has the default value null; the filter has a minimum length of 0 and a maximum length of 256
+* `ContactsAsync` at `ContactController` initializes the `ContactsRequest` with the provided filter even when it is null, empty or whitespace

@@ -13,15 +13,18 @@ internal static class HostAuthentication
 {
     #region Methods
 
-    internal static void AddInternalCookie(HttpRequestMessage request, IServiceProvider services, bool withAccountingViewer = false)
+    internal static void AddInternalCookie(HttpRequestMessage request, IServiceProvider services, bool withAccountingViewer = false, bool withContactsPermission = true)
     {
         List<Claim> claims =
         [
             new(ClaimTypes.NameIdentifier, "bff-host-test-user"),
             new(ClaimTypes.Name, "BFF Host Test User"),
-            new(ClaimTypes.Email, "bff-host-test-user@example.invalid"),
-            new(ContactsClaimTypes.ContactsClaimType, string.Empty)
+            new(ClaimTypes.Email, "bff-host-test-user@example.invalid")
         ];
+        if (withContactsPermission)
+        {
+            claims.Add(new(ContactsClaimTypes.ContactsClaimType, string.Empty));
+        }
         if (withAccountingViewer)
         {
             claims.Add(new(AccountingClaimTypes.AccountingClaimType, "*"));
