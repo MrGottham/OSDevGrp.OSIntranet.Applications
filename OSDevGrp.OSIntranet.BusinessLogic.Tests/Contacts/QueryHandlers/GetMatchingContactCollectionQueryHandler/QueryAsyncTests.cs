@@ -212,6 +212,33 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.QueryHandlers.GetMatc
             Assert.That(result, Is.EqualTo(appliedContactSupplementCollection));
         }
 
+        [Test]
+        [Category("UnitTest")]
+        public async Task QueryAsync_WhenContactDoesNotMatchBeforeSupplementIsApplied_AssertApplyContactSupplementAsyncWasNotCalledWithContact()
+        {
+            IContact matchingContact = new OSDevGrp.OSIntranet.Domain.Contacts.Contact(_fixture.BuildNameMock("Anders Jensen").Object);
+            IContact nonMatchingContact = new OSDevGrp.OSIntranet.Domain.Contacts.Contact(_fixture.BuildNameMock("Bo Hansen").Object);
+            QueryHandler sut = CreateSut(microsoftGraphContactCollection: new[] { matchingContact, nonMatchingContact });
+
+            IGetMatchingContactCollectionQuery query = CreateGetMatchingContactCollectionQueryMock("Anders", SearchOptions.Name).Object;
+            await sut.QueryAsync(query);
+
+            _contactRepositoryMock.Verify(m => m.ApplyContactSupplementAsync(It.Is<IEnumerable<IContact>>(value => value.SequenceEqual(new[] { matchingContact }))), Times.Once);
+        }
+
+        [Test]
+        [Category("UnitTest")]
+        public async Task QueryAsync_WhenContactNameMatchesWithTypoBeforeSupplementIsApplied_AssertApplyContactSupplementAsyncWasCalledWithContact()
+        {
+            IContact contact = new OSDevGrp.OSIntranet.Domain.Contacts.Contact(_fixture.BuildNameMock("Anders Jensen").Object);
+            QueryHandler sut = CreateSut(microsoftGraphContactCollection: new[] { contact });
+
+            IGetMatchingContactCollectionQuery query = CreateGetMatchingContactCollectionQueryMock("Andrs", SearchOptions.Name).Object;
+            await sut.QueryAsync(query);
+
+            _contactRepositoryMock.Verify(m => m.ApplyContactSupplementAsync(It.Is<IEnumerable<IContact>>(value => value.SequenceEqual(new[] { contact }))), Times.Once);
+        }
+
         private QueryHandler CreateSut(bool hasMicrosoftGraphContactCollection = true, IEnumerable<IContact> microsoftGraphContactCollection = null, IEnumerable<IContact> appliedContactSupplementCollection = null)
         {
             _microsoftGraphRepositoryMock.Setup(m => m.GetContactsAsync(It.IsAny<IRefreshableToken>()))

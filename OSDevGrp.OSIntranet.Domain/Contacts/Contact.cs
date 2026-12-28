@@ -2,7 +2,6 @@
 using System.IO;
 using System.IO.Compression;
 using System.Text;
-using System.Text.RegularExpressions;
 using OSDevGrp.OSIntranet.Core;
 using OSDevGrp.OSIntranet.Domain.Core;
 using OSDevGrp.OSIntranet.Domain.Interfaces.Accounting;
@@ -214,9 +213,9 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
                 return false;
             }
 
-            Regex pattern = new Regex(searchFor, RegexOptions.Compiled);
+            string displayName = Name.DisplayName;
 
-            return pattern.IsMatch(Name.DisplayName);
+            return string.IsNullOrWhiteSpace(displayName) == false && ContactMatcher.IsNameMatch(searchFor, displayName);
         }
 
         private bool MatchingMailAddress(string searchFor, SearchOptions searchOptions)
@@ -228,8 +227,8 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
                 return false;
             }
 
-            return MatchingValue(searchFor, MailAddress);
-       }
+            return ContactMatcher.IsEmailMatch(searchFor, MailAddress);
+        }
 
         private bool MatchingPrimaryPhone(string searchFor, SearchOptions searchOptions)
         {
@@ -240,7 +239,7 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
                 return false;
             }
 
-            return MatchingValue(searchFor, PrimaryPhone, true);
+            return ContactMatcher.IsPhoneMatch(searchFor, PrimaryPhone);
         }
 
         private bool MatchingSecondaryPhone(string searchFor, SearchOptions searchOptions)
@@ -252,7 +251,7 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
                 return false;
             }
 
-            return MatchingValue(searchFor, SecondaryPhone, true);
+            return ContactMatcher.IsPhoneMatch(searchFor, SecondaryPhone);
         }
 
         private bool MatchingHomePhone(string searchFor, SearchOptions searchOptions)
@@ -264,7 +263,7 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
                 return false;
             }
 
-            return MatchingValue(searchFor, HomePhone, true);
+            return ContactMatcher.IsPhoneMatch(searchFor, HomePhone);
         }
 
         private bool MatchingMobilePhone(string searchFor, SearchOptions searchOptions)
@@ -276,17 +275,7 @@ namespace OSDevGrp.OSIntranet.Domain.Contacts
                 return false;
             }
 
-            return MatchingValue(searchFor, MobilePhone, true);
-        }
-
-        private bool MatchingValue(string searchFor, string value, bool removeSpaces = false)
-        {
-            NullGuard.NotNullOrWhiteSpace(searchFor, nameof(searchFor))
-                .NotNullOrWhiteSpace(value, nameof(value));
-
-            Regex pattern = new Regex(removeSpaces ? searchFor.Replace(" ", "") : searchFor, RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace);
-
-            return pattern.IsMatch(removeSpaces ? value.Replace(" ", "") : value);
+            return ContactMatcher.IsPhoneMatch(searchFor, MobilePhone);
         }
 
         private static IBirthday ToDateOfBirth(DateTime? birthday)
