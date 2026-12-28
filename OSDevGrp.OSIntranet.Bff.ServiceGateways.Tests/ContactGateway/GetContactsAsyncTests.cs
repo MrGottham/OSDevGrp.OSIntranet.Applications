@@ -36,7 +36,7 @@ public class GetContactsAsyncTests
     {
         IContactGateway sut = CreateSut();
 
-        await sut.GetContactsAsync();
+        await sut.GetContactsAsync(null);
 
         _webApiClientMock!.Verify(m => m.ContactsAsync(
                 It.Is<string?>(value => value == null),
@@ -52,7 +52,7 @@ public class GetContactsAsyncTests
         IContactGateway sut = CreateSut();
 
         CancellationToken cancellationToken = CancellationToken.None;
-        await sut.GetContactsAsync(cancellationToken);
+        await sut.GetContactsAsync(null, cancellationToken);
 
         _webApiClientMock!.Verify(m => m.ContactsAsync(
                 It.Is<string?>(value => value == null),
@@ -63,12 +63,31 @@ public class GetContactsAsyncTests
 
     [Test]
     [Category("UnitTest")]
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    [TestCase(" Jane&Doe=1+2 #%? ")]
+    public async Task GetContactsAsync_WhenCalledWithFilter_AssertContactsAsyncWasCalledOnWebApiClientWithFilterUnchanged(string? filter)
+    {
+        IContactGateway sut = CreateSut();
+
+        await sut.GetContactsAsync(filter);
+
+        _webApiClientMock!.Verify(m => m.ContactsAsync(
+                It.Is<string?>(value => value == filter),
+                It.Is<string>(value => value == ApiVersions.Version1_0),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test]
+    [Category("UnitTest")]
     public async Task GetContactsAsync_WhenCalled_ReturnsContactsFromWebApiClient()
     {
         ICollection<ContactModel> contactModels = CreateContactModels();
         IContactGateway sut = CreateSut(contactModels: contactModels);
 
-        IEnumerable<ContactModel> result = await sut.GetContactsAsync();
+        IEnumerable<ContactModel> result = await sut.GetContactsAsync(null);
 
         Assert.That(result, Is.EqualTo(contactModels));
     }
@@ -80,7 +99,7 @@ public class GetContactsAsyncTests
         WebApiClientException webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.BadRequest);
         IContactGateway sut = CreateSut(exception: webApiClientException);
 
-        ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetContactsAsync()))!;
+        ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetContactsAsync(null)))!;
 
         Assert.That(result, Is.Not.Null);
     }
@@ -92,7 +111,7 @@ public class GetContactsAsyncTests
         WebApiClientException<ErrorModel> webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.BadRequest, result: _fixture!.CreateErrorModel());
         IContactGateway sut = CreateSut(exception: webApiClientException);
 
-        ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetContactsAsync()))!;
+        ServiceGatewayExceptionBase? result = (await Assert.ThrowsAsync<ServiceGatewayBadRequestException>(async () => await sut.GetContactsAsync(null)))!;
 
         Assert.That(result, Is.Not.Null);
     }

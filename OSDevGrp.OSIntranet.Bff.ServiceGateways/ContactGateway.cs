@@ -17,11 +17,11 @@ internal class ContactGateway : ServiceGatewayBase, IContactGateway
 
     #region Methods
 
-    public async Task<IEnumerable<ContactModel>> GetContactsAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<ContactModel>> GetContactsAsync(string? filter, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await WebApiClient.ContactsAsync(null, ApiVersions.Version1_0, cancellationToken);
+            return await WebApiClient.ContactsAsync(filter, ApiVersions.Version1_0, cancellationToken);
         }
         catch (WebApiClientException<ErrorModel> ex)
         {

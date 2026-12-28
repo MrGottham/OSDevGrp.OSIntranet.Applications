@@ -11,9 +11,9 @@ public abstract class ContactFeatureTestBase : PageFeatureTestBase
 {
     #region Methods
 
-    protected static ContactsRequest CreateContactsRequest(Fixture fixture, ISecurityContext? securityContext = null)
+    protected static ContactsRequest CreateContactsRequest(Fixture fixture, ISecurityContext? securityContext = null, string? filter = null)
     {
-        return new ContactsRequest(Guid.NewGuid(), CultureInfo.InvariantCulture, securityContext ?? fixture.CreateSecurityContext());
+        return new ContactsRequest(Guid.NewGuid(), CultureInfo.InvariantCulture, securityContext ?? fixture.CreateSecurityContext(), filter);
     }
 
     protected static ContactRequest CreateContactRequest(Fixture fixture, string? externalIdentifier = null, ISecurityContext? securityContext = null)

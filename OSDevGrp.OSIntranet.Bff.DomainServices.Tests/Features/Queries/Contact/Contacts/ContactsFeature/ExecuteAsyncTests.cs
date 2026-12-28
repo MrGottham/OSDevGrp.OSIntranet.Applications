@@ -45,7 +45,22 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
         CancellationToken cancellationToken = cancellationTokenSource.Token;
         await sut.ExecuteAsync(CreateContactsRequest(_fixture!), cancellationToken);
 
-        _contactGatewayMock!.Verify(m => m.GetContactsAsync(cancellationToken), Times.Once);
+        _contactGatewayMock!.Verify(m => m.GetContactsAsync(null, cancellationToken), Times.Once);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    [TestCase(" Jane&Doe=1+2 #%? ")]
+    public async Task ExecuteAsync_WhenCalledWithFilterOnRequest_AssertGetContactsAsyncWasCalledOnContactGatewayWithFilterUnchanged(string? filter)
+    {
+        IQueryFeature<ContactsRequest, ContactsResponse> sut = CreateSut(_fixture!.CreateMany<ContactModel>(3).ToArray());
+
+        await sut.ExecuteAsync(CreateContactsRequest(_fixture!, filter: filter));
+
+        _contactGatewayMock!.Verify(m => m.GetContactsAsync(It.Is<string?>(value => value == filter), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Test]
@@ -86,7 +101,7 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
     {
         _permissionCheckerMock!.Setup(_fixture!);
 
-        _contactGatewayMock!.Setup(m => m.GetContactsAsync(It.IsAny<CancellationToken>()))
+        _contactGatewayMock!.Setup(m => m.GetContactsAsync(It.IsAny<string?>(), It.IsAny<CancellationToken>()))
             .Returns(Task.FromResult(contactModels));
 
         _staticTextProviderMock!.Setup(_fixture!);

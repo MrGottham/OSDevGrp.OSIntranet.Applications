@@ -49,7 +49,7 @@ public class ContactController : ControllerBase
     {
         ISecurityContext securityContext = await _securityContextProvider.GetCurrentSecurityContextAsync(cancellationToken);
 
-        ContactsRequest request = new ContactsRequest(Guid.NewGuid(), _formatProvider, securityContext);
+        ContactsRequest request = new ContactsRequest(Guid.NewGuid(), _formatProvider, securityContext, null);
         ContactsResponse response = await queryFeature.ExecuteAsync(request, cancellationToken);
 
         return Ok(ContactsResponseDto.Map(response));

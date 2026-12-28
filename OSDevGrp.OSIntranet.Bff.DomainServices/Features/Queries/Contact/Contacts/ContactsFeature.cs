@@ -27,7 +27,7 @@ internal class ContactsFeature : ExternalContactProviderFeatureBase<ContactsRequ
 
     public override async Task<ContactsResponse> ExecuteAsync(ContactsRequest request, CancellationToken cancellationToken = default)
     {
-        IReadOnlyCollection<ContactModel> contacts = (await _contactGateway.GetContactsAsync(cancellationToken)).ToArray();
+        IReadOnlyCollection<ContactModel> contacts = (await _contactGateway.GetContactsAsync(request.Filter, cancellationToken)).ToArray();
 
         IReadOnlyDictionary<StaticTextKey, string> staticTexts = await GetStaticTextsAsync(request, contacts, cancellationToken);
 
