@@ -32,7 +32,7 @@ public class ExecuteAsyncTests : SecurityPageFeatureTestBase
     [TestCase(StaticTextKey.AccessDenied)]
     [TestCase(StaticTextKey.MissingPermissionToPage)]
     [TestCase(StaticTextKey.CheckYourCredentials)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<AccessDeniedContentRequest, AccessDeniedContentResponse> sut = CreateSut();
 
@@ -48,7 +48,7 @@ public class ExecuteAsyncTests : SecurityPageFeatureTestBase
     [TestCase(StaticTextKey.AccessDenied)]
     [TestCase(StaticTextKey.MissingPermissionToPage)]
     [TestCase(StaticTextKey.CheckYourCredentials)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsNotAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsNotAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<AccessDeniedContentRequest, AccessDeniedContentResponse> sut = CreateSut();
 

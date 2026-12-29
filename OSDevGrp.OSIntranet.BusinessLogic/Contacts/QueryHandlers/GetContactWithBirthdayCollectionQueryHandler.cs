@@ -1,9 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using OSDevGrp.OSIntranet.BusinessLogic.Interfaces.Contacts.Queries;
 using OSDevGrp.OSIntranet.BusinessLogic.Interfaces.Validation;
 using OSDevGrp.OSIntranet.Core;
+using OSDevGrp.OSIntranet.Domain.Contacts;
 using OSDevGrp.OSIntranet.Domain.Interfaces.Contacts;
 using OSDevGrp.OSIntranet.Domain.Interfaces.Security;
 using OSDevGrp.OSIntranet.Repositories.Interfaces;
@@ -42,8 +44,16 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Contacts.QueryHandlers
                 return new List<IContact>(0);
             }
 
+            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+
             return appliedSupplementContacts
-                .Where(contact => contact.HasBirthdayWithinDays(birthdayWithinDays))
+                .Where(contact => contact.Birthday != null)
+                .Where(contact =>
+                {
+                    int daysToUpcomingBirthday = contact.GetUpcomingBirthday(today).Date.DayNumber - today.DayNumber;
+
+                    return daysToUpcomingBirthday >= 0 && daysToUpcomingBirthday <= birthdayWithinDays;
+                })
                 .ToList();
         }
 

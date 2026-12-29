@@ -185,7 +185,6 @@ applicationBuilder.Services.AddAuthorization(options =>
         policy.RequireClaim(ClaimTypes.Email);
         policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.AccountingClaimType);
         policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.AccountingCreatorClaimType);
-        policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.CommonDataClaimType);
     });
     options.AddPolicy(Policies.AccountingViewer, policy =>
     {
@@ -207,12 +206,21 @@ applicationBuilder.Services.AddAuthorization(options =>
         policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.AccountingClaimType);
         policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.AccountingModifierClaimType);
     });
+    options.AddPolicy(Policies.Contact, policy =>
+    {
+        policy.AddAuthenticationSchemes(Schemes.Internal);
+        policy.RequireAuthenticatedUser();
+        policy.RequireClaim(ClaimTypes.NameIdentifier);
+        policy.RequireClaim(ClaimTypes.Name);
+        policy.RequireClaim(ClaimTypes.Email);
+        policy.RequireClaim(OSDevGrp.OSIntranet.Bff.DomainServices.Security.ClaimTypes.ContactsClaimType);
+    });
 });
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 applicationBuilder.Services.AddOpenApi(ProgramHelper.GetOpenApiDocumentName(), options =>
 {
-    options.AddDocumentTransformer((document, _, _) => 
+    options.AddDocumentTransformer((document, _, _) =>
     {
         document.Info ??= new();
         document.Info.Title = ProgramHelper.GetTitle();

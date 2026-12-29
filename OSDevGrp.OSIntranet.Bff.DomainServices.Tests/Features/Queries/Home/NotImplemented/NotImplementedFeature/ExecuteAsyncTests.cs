@@ -31,7 +31,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [Category("UnitTest")]
     [TestCase(StaticTextKey.FunctionalityNotImplmented)]
     [TestCase(StaticTextKey.FunctionalityNotImplmentedDetails)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsAuthenticated_ReturnsNotImplementedResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsAuthenticated_ReturnsNotImplementedResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<NotImplementedRequest, NotImplementedResponse> sut = CreateSut();
 
@@ -46,7 +46,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [Category("UnitTest")]
     [TestCase(StaticTextKey.FunctionalityNotImplmented)]
     [TestCase(StaticTextKey.FunctionalityNotImplmentedDetails)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsNotAuthenticated_ReturnsNotImplementedResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsNotAuthenticated_ReturnsNotImplementedResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<NotImplementedRequest, NotImplementedResponse> sut = CreateSut();
 

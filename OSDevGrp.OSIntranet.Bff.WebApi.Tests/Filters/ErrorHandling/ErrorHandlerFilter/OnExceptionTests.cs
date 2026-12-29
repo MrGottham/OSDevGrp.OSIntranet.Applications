@@ -93,6 +93,7 @@ public class OnExceptionTests
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.BadRequest)]
     [TestCase(HttpStatusCode.Unauthorized)]
+    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.InternalServerError)]
     public void OnException_WhenCalled_ExpectResultAtExceptionContextIsSetToObjectResultWithStatusCodeEqualToStatusCodeFromCreatedProblemDetails(HttpStatusCode httpStatusCode)
     {
@@ -110,6 +111,7 @@ public class OnExceptionTests
     [Category("UnitTest")]
     [TestCase(HttpStatusCode.BadRequest)]
     [TestCase(HttpStatusCode.Unauthorized)]
+    [TestCase(HttpStatusCode.Forbidden)]
     [TestCase(HttpStatusCode.InternalServerError)]
     public void OnException_WhenCalled_ExpectResultAtExceptionContextIsSetToObjectResultWithValueEqualToCreatedProblemDetails(HttpStatusCode httpStatusCode)
     {

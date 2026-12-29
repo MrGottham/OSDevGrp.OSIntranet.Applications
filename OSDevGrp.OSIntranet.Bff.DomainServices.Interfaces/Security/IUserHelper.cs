@@ -11,4 +11,6 @@ public interface IUserHelper : IPermissionChecker
     string? GetMailAddress(ClaimsPrincipal user);
 
     int? GetDefaultAccountingNumber(ClaimsPrincipal user);
+
+    string? GetDefaultCountryCode(string accessToken);
 }

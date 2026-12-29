@@ -86,7 +86,7 @@ internal class ClientApiCodeGenerator
             {
                 Namespace = @namespace,
                 ClassStyle = CSharpClassStyle.Record,
-                DateType = nameof(DateTimeOffset),
+                DateType = nameof(DateOnly),
                 DateTimeType = nameof(DateTimeOffset),
                 TimeType = nameof(TimeSpan),
                 TimeSpanType = nameof(TimeSpan),

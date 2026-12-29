@@ -27,4 +27,10 @@ public interface IUserInfoModel
     IReadOnlyDictionary<int, string> ViewableAccountings { get; }
 
     bool HasCommonDataAccess { get; }
+
+    bool HasContactsAccess { get; }
+
+    bool HasExternalContactsAccess { get; }
+
+    string? DefaultCountryCode { get; }
 }

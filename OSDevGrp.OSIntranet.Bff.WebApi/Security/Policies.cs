@@ -9,6 +9,7 @@ internal static class Policies
     internal const string AccountingCreator = "AccountingCreator";
     internal const string AccountingViewer = "AccountingViewer";
     internal const string AccountingModifier = "AccountingModifier";
+    internal const string Contact = "Contact";
 
     #endregion
 }

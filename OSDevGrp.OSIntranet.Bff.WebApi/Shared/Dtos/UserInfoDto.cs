@@ -45,6 +45,16 @@ public class UserInfoDto
     [Required]
     public required bool HasCommonDataAccess { get; init; }
 
+    [Required]
+    public required bool HasContactsAccess { get; init; }
+
+    [Required]
+    public required bool HasExternalContactsAccess { get; init; }
+
+    [MinLength(ValidationValues.CountryCodeMinLength)]
+    [RegularExpression(ValidationValues.CountryCodeRegexPattern)]
+    public string? DefaultCountryCode { get; init; }
+
     internal static UserInfoDto Map(IUserInfoModel userInfoModel)
     {
         return new UserInfoDto
@@ -61,7 +71,10 @@ public class UserInfoDto
             ModifiableAccountings = userInfoModel.ModifiableAccountings.Select(AccountingInfoDto.Map).ToArray(),
             IsAccountingViewer = userInfoModel.IsAccountingViewer,
             ViewableAccountings = userInfoModel.ViewableAccountings.Select(AccountingInfoDto.Map).ToArray(),
-            HasCommonDataAccess = userInfoModel.HasCommonDataAccess
+            HasCommonDataAccess = userInfoModel.HasCommonDataAccess,
+            HasContactsAccess = userInfoModel.HasContactsAccess,
+            HasExternalContactsAccess = userInfoModel.HasExternalContactsAccess,
+            DefaultCountryCode = userInfoModel.DefaultCountryCode
         };
     }
 }

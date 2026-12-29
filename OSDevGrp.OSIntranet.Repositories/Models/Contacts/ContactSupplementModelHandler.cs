@@ -151,7 +151,7 @@ namespace OSDevGrp.OSIntranet.Repositories.Models.Contacts
             NullGuard.NotNull(contact, nameof(contact))
                 .NotNull(contactSupplementModel, nameof(contactSupplementModel));
 
-            contactSupplementModel.Birthday = contact.Birthday;
+            contactSupplementModel.Birthday = contact.Birthday?.Date.ToDateTime(TimeOnly.MinValue);
             contactSupplementModel.ContactGroupIdentifier = contact.ContactGroup.Number;
             contactSupplementModel.ContactGroup = await DbContext.ContactGroups.SingleAsync(contactGroupModel => contactGroupModel.ContactGroupIdentifier == contact.ContactGroup.Number);
             contactSupplementModel.Acquaintance = contact.Acquaintance;

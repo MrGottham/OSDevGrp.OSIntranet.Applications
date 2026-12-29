@@ -85,7 +85,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
         IndexResponse result = await sut.ExecuteAsync(indexRequest);
 
         _userInfoProviderMock!.Verify(m => m.GetUserInfoAsync(
-                It.Is<ClaimsPrincipal>(value => value == user),
+                It.Is<ISecurityContext>(value => value == securityContext),
                 It.IsAny<CancellationToken>()), 
             Times.Once);
     }
@@ -105,7 +105,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
         IndexResponse result = await sut.ExecuteAsync(indexRequest, cancellationToken);
 
         _userInfoProviderMock!.Verify(m => m.GetUserInfoAsync(
-                It.IsAny<ClaimsPrincipal>(),
+                It.IsAny<ISecurityContext>(),
                 It.Is<CancellationToken>(value => value == cancellationToken)), 
             Times.Once);
     }
@@ -144,7 +144,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsAuthenticated_ReturnsIndexResponseWhereTitleSelectorIsEqualToOSDevelopmentGroup()
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsAuthenticated_ReturnsIndexResponseWhereTitleSelectorIsEqualToOSDevelopmentGroup()
     {
         IQueryFeature<IndexRequest, IndexResponse> sut = CreateSut();
 
@@ -198,7 +198,9 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [TestCase(StaticTextKey.FinancialManagement)]
     [TestCase(StaticTextKey.Accountings)]
     [TestCase(StaticTextKey.CreateNewAccounting)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    [TestCase(StaticTextKey.Contacts)]
+    [TestCase(StaticTextKey.CreateNewContact)]
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<IndexRequest, IndexResponse> sut = CreateSut();
 
@@ -211,7 +213,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsNotAuthenticated_ReturnsIndexResponseWhereTitleSelectorIsEqualToMrGotthamsHomepage()
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsNotAuthenticated_ReturnsIndexResponseWhereTitleSelectorIsEqualToMrGotthamsHomepage()
     {
         IQueryFeature<IndexRequest, IndexResponse> sut = CreateSut();
 
@@ -230,7 +232,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [TestCase(StaticTextKey.Start)]
     [TestCase(StaticTextKey.Login)]
     [TestCase(StaticTextKey.Logout)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsNotAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsNotAuthenticated_ReturnsIndexResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<IndexRequest, IndexResponse> sut = CreateSut();
 
@@ -239,6 +241,32 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
         IndexResponse result = await sut.ExecuteAsync(indexRequest);
 
         Assert.That(result.StaticTexts.ContainsKey(staticTextKey), Is.True);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsNotAuthenticated_ReturnsIndexResponseWhereStaticTextsDoesNotContainContactsStaticTextKey()
+    {
+        IQueryFeature<IndexRequest, IndexResponse> sut = CreateSut();
+
+        ISecurityContext securityContext = CreateSecurityContext(_fixture!, withAuthenticatedUser: false);
+        IndexRequest indexRequest = CreateIndexRequest(securityContext: securityContext);
+        IndexResponse result = await sut.ExecuteAsync(indexRequest);
+
+        Assert.That(result.StaticTexts.ContainsKey(StaticTextKey.Contacts), Is.False);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsNotAuthenticated_ReturnsIndexResponseWhereStaticTextsDoesNotContainCreateNewContactStaticTextKey()
+    {
+        IQueryFeature<IndexRequest, IndexResponse> sut = CreateSut();
+
+        ISecurityContext securityContext = CreateSecurityContext(_fixture!, withAuthenticatedUser: false);
+        IndexRequest indexRequest = CreateIndexRequest(securityContext: securityContext);
+        IndexResponse result = await sut.ExecuteAsync(indexRequest);
+
+        Assert.That(result.StaticTexts.ContainsKey(StaticTextKey.CreateNewContact), Is.False);
     }
 
     private IQueryFeature<IndexRequest, IndexResponse> CreateSut(bool hasUserInfo = true, IUserInfoModel? userInfo = null, IBuildInfo? buildInfo = null)

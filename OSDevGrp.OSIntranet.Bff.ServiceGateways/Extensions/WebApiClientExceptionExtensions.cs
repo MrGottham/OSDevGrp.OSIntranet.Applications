@@ -9,6 +9,8 @@ public static class WebApiClientExceptionExtensions
     #region Private constants
 
     private const string UnauthorizedText = "You are not authorized to perform the requested operation.";
+    private const string NotFoundText = "The requested resource was not found.";
+    private const string ForbiddenText = "You are not permitted to perform the requested operation.";
     private const string ServerErrorText = "An external server error has occurred.";
 
     #endregion
@@ -67,6 +69,16 @@ public static class WebApiClientExceptionExtensions
             return new ServiceGatewayUnauthorizedException(UnauthorizedText, innerException);
         }
 
+        if (webApiClientException.IsNotFound())
+        {
+            return new ServiceGatewayNotFoundException(NotFoundText, innerException);
+        }
+
+        if (webApiClientException.IsForbidden())
+        {
+            return new ServiceGatewayForbiddenException(ForbiddenText, innerException);
+        }
+
         if (webApiClientException.IsServerError())
         {
             return new ServiceGatewayServerErrorException(ServerErrorText, innerException);
@@ -83,6 +95,16 @@ public static class WebApiClientExceptionExtensions
     private static bool IsUnauthorized(this WebApiClientException webApiClientException)
     {
         return (HttpStatusCode) webApiClientException.StatusCode == HttpStatusCode.Unauthorized;
+    }
+
+    private static bool IsNotFound(this WebApiClientException webApiClientException)
+    {
+        return (HttpStatusCode) webApiClientException.StatusCode == HttpStatusCode.NotFound;
+    }
+
+    private static bool IsForbidden(this WebApiClientException webApiClientException)
+    {
+        return (HttpStatusCode) webApiClientException.StatusCode == HttpStatusCode.Forbidden;
     }
 
     private static bool IsServerError(this WebApiClientException webApiClientException)

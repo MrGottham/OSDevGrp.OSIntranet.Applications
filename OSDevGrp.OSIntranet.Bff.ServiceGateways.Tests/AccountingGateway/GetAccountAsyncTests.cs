@@ -155,6 +155,18 @@ public class GetAccountAsyncTests : ServiceGatewayTestBase
     }
 
     [Test]
+    [Category("UnitTest")]
+    public async System.Threading.Tasks.Task GetAccountAsync_WhenWebApiClientThrowsWebApiClientExceptionWithNotFound_ThrowsServiceGatewayNotFoundException()
+    {
+        WebApiClientException webApiClientException = _fixture!.CreateWebApiClientException((int) HttpStatusCode.NotFound);
+        IAccountingGateway sut = CreateSut(exception: webApiClientException);
+
+        ServiceGatewayNotFoundException? result = await Assert.ThrowsAsync<ServiceGatewayNotFoundException>(async () => await sut.GetAccountAsync(_fixture.Create<int>(), _fixture.Create<string>(), DateTimeOffset.Now.AddDays(_random!.Next(0, 365) * -1)));
+
+        Assert.That(result!.InnerException, Is.SameAs(webApiClientException));
+    }
+
+    [Test]
     [Category("IntegrationTest")]
     public async Task GetAccountAsync_WhenCalled_ExpectNoErrors()
     {

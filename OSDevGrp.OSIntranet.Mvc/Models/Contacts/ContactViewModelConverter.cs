@@ -68,6 +68,7 @@ namespace OSDevGrp.OSIntranet.Mvc.Models.Contacts
                 .ForMember(opt => opt.CompanyName, opt => opt.Ignore())
                 .ForMember(dest => dest.Address, opt => opt.ConvertUsing(_addressViewModelConverter))
                 .ForMember(dest => dest.ContactGroup, opt => opt.ConvertUsing(_contactGroupViewModelConverter))
+                .ForMember(dest => dest.Birthday, opt => opt.MapFrom(src => src.Birthday == null ? (DateTime?) null : src.Birthday.Date.ToDateTime(TimeOnly.MinValue)))
                 .ForMember(dest => dest.HomePage, opt => opt.MapFrom(src => src.PersonalHomePage))
                 .ForMember(dest => dest.PaymentTerm, opt => opt.MapFrom(src => src.PaymentTerm == null ? new PaymentTermViewModel() : _accountingConverter.Convert<IPaymentTerm, PaymentTermViewModel>(src.PaymentTerm)))
                 .ForMember(dest => dest.Country, opt => opt.Ignore())

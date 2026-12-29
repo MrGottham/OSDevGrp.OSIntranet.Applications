@@ -36,7 +36,7 @@ internal class UserInfoFeature : PageFeatureBase<UserInfoRequest, UserInfoRespon
 
     public override async Task<UserInfoResponse> ExecuteAsync(UserInfoRequest request, CancellationToken cancellationToken = default)
     {
-        IUserInfoModel? userInfo = await _userInfoProvider.GetUserInfoAsync(request.User, cancellationToken);
+        IUserInfoModel? userInfo = await _userInfoProvider.GetUserInfoAsync(request.SecurityContext, cancellationToken);
         if (userInfo is null)
         {
             throw new InvalidOperationException("Unable to retrieve user information from the user info provider.");
@@ -59,6 +59,8 @@ internal class UserInfoFeature : PageFeatureBase<UserInfoRequest, UserInfoRespon
             { StaticTextKey.Modifier, StaticTextKey.Modifier.DefaultArguments() },
             { StaticTextKey.Viewer, StaticTextKey.Viewer.DefaultArguments() },
             { StaticTextKey.CommonData, StaticTextKey.CommonData.DefaultArguments() },
+            { StaticTextKey.Contacts, StaticTextKey.Contacts.DefaultArguments() },
+            { StaticTextKey.DefaultCountryCode, StaticTextKey.DefaultCountryCode.DefaultArguments() },
             { StaticTextKey.PrimaryAccounting, StaticTextKey.PrimaryAccounting.DefaultArguments() },
             { StaticTextKey.Accountings, StaticTextKey.Accountings.DefaultArguments() },
         };

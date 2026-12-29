@@ -87,7 +87,7 @@ function PostingJournal({ postingJournal: initialPostingJournal, staticTexts, va
         }
 
         try {
-            const response = await accountingService.getAccountSummary(accountingNumber, formData.accountNumber, dateHelper.convertToIsoString(formData.postingDate));
+            const response = await accountingService.getAccountSummary(accountingNumber, formData.accountNumber, dateHelper.convertToIsoDateString(formData.postingDate));
             setComputedData(prev => ({
                 ...prev,
                 account: {
@@ -114,7 +114,7 @@ function PostingJournal({ postingJournal: initialPostingJournal, staticTexts, va
         }
 
         try {
-            const response = await accountingService.getBudgetAccountSummary(accountingNumber, formData.budgetAccountNumber, dateHelper.convertToIsoString(formData.postingDate));
+            const response = await accountingService.getBudgetAccountSummary(accountingNumber, formData.budgetAccountNumber, dateHelper.convertToIsoDateString(formData.postingDate));
             setComputedData(prev => ({
                 ...prev,
                 budgetAccount: {
@@ -141,7 +141,7 @@ function PostingJournal({ postingJournal: initialPostingJournal, staticTexts, va
         }
 
         try {
-            const response = await accountingService.getContactAccountSummary(accountingNumber, formData.contactAccountNumber, dateHelper.convertToIsoString(formData.postingDate));
+            const response = await accountingService.getContactAccountSummary(accountingNumber, formData.contactAccountNumber, dateHelper.convertToIsoDateString(formData.postingDate));
             setComputedData(prev => ({
                 ...prev,
                 contactAccount: {

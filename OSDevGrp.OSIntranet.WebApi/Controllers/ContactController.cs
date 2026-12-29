@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using OSDevGrp.OSIntranet.BusinessLogic.Contacts.Queries;
@@ -119,7 +120,10 @@ namespace OSDevGrp.OSIntranet.WebApi.Controllers
         [HttpGet]
         [HttpGet("contacts")]
         [Authorize(Policy = Policies.ContactsFromExternalProviderPolicy)]
-        public async Task<ActionResult<IEnumerable<ContactModel>>> ContactsAsync()
+        public async Task<ActionResult<IEnumerable<ContactModel>>> ContactsAsync(
+            [FromQuery]
+            [StringLength(256)]
+            string filter = null)
         {
             IRefreshableToken refreshableToken = GetMicrosoftToken();
             if (refreshableToken == null)
@@ -127,15 +131,33 @@ namespace OSDevGrp.OSIntranet.WebApi.Controllers
                 return Unauthorized();
             }
 
-            IGetContactCollectionQuery query = CreateContactQuery<GetContactCollectionQuery>(refreshableToken);
+            IEnumerable<IContact> contacts;
+            if (string.IsNullOrWhiteSpace(filter))
+            {
+                IGetContactCollectionQuery query = CreateContactQuery<GetContactCollectionQuery>(refreshableToken);
 
-            IEnumerable<IContact> contacts = await _queryBus.QueryAsync<IGetContactCollectionQuery, IEnumerable<IContact>>(query);
+                contacts = await _queryBus.QueryAsync<IGetContactCollectionQuery, IEnumerable<IContact>>(query);
+            }
+            else
+            {
+                IGetMatchingContactCollectionQuery query = CreateContactQuery<GetMatchingContactCollectionQuery>(refreshableToken);
+                query.SearchFor = filter;
+                query.SearchWithinName = true;
+                query.SearchWithinMailAddress = true;
+                query.SearchWithinPrimaryPhone = true;
+                query.SearchWithinSecondaryPhone = true;
+                query.SearchWithinHomePhone = true;
+                query.SearchWithinMobilePhone = true;
+
+                contacts = await _queryBus.QueryAsync<IGetMatchingContactCollectionQuery, IEnumerable<IContact>>(query);
+            }
 
             return new OkObjectResult(ConvertContacts(contacts));
         }
 
         [HttpGet("{externalIdentifier}")]
         [Authorize(Policy = Policies.ContactsFromExternalProviderPolicy)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ContactModel>> ContactAsync(
             [Required]
             [StringLength(256, MinimumLength = 1)]
@@ -175,9 +197,9 @@ namespace OSDevGrp.OSIntranet.WebApi.Controllers
             IGetContactWithBirthdayCollectionQuery query = CreateContactQuery<GetContactWithBirthdayCollectionQuery>(refreshableToken);
             query.BirthdayWithinDays = withinDays;
 
-            IEnumerable<IContact> contacts = await _queryBus.QueryAsync<IGetContactWithBirthdayCollectionQuery, IEnumerable<IContact>>(query);
+            IEnumerable<IContact> contactsWithUpcomingBirthday = await _queryBus.QueryAsync<IGetContactWithBirthdayCollectionQuery, IEnumerable<IContact>>(query);
 
-            return new OkObjectResult(ConvertContacts(contacts));
+            return new OkObjectResult(ConvertContacts(contactsWithUpcomingBirthday));
         }
 
         #endregion

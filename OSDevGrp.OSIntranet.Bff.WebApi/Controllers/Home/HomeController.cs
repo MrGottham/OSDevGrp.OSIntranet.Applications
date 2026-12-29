@@ -44,6 +44,7 @@ public class HomeController : ControllerBase
     [ProducesResponseType(typeof(IndexResponseDto), (int) HttpStatusCode.OK, MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(ProblemDetails), (int) HttpStatusCode.BadRequest, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int) HttpStatusCode.Unauthorized, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), (int) HttpStatusCode.Forbidden, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int) HttpStatusCode.InternalServerError, MediaTypeNames.Application.ProblemJson)]
     public async Task<IActionResult> IndexAsync([FromServices] IQueryFeature<IndexRequest, IndexResponse> queryFeature, CancellationToken cancellationToken)
     {

@@ -15,18 +15,18 @@ internal class AccountingPreCreationFeature : PageFeatureBase<AccountingPreCreat
     #region Private variables
 
     private readonly IPermissionChecker _permissionChecker;
-    private readonly ICommonGateway _commonGateway;
+    private readonly IAccountingGateway _accountingGateway;
     private readonly IAccountingRuleSetBuilder _accountingRuleSetBuilder;
 
     #endregion
 
     #region Constructor
 
-    public AccountingPreCreationFeature(IPermissionChecker permissionChecker, ICommonGateway commonGateway, IStaticTextProvider staticTextProvider, IAccountingRuleSetBuilder accountingRuleSetBuilder)
+    public AccountingPreCreationFeature(IPermissionChecker permissionChecker, IAccountingGateway accountingGateway, IStaticTextProvider staticTextProvider, IAccountingRuleSetBuilder accountingRuleSetBuilder)
         : base(staticTextProvider)
     {
         _permissionChecker = permissionChecker;
-        _commonGateway = commonGateway;
+        _accountingGateway = accountingGateway;
         _accountingRuleSetBuilder = accountingRuleSetBuilder;
     }
 
@@ -46,7 +46,7 @@ internal class AccountingPreCreationFeature : PageFeatureBase<AccountingPreCreat
         IReadOnlyCollection<IValidationRule>? validationRuleSet = null;
 
         await Task.WhenAll(
-            _commonGateway.GetLetterHeadsAsync(cancellationToken).ContinueWith(task => letterHeads = task.Result.Select(letterHead => new LetterHeadIdentificationModel(letterHead.Name, letterHead.Number)).ToArray(), cancellationToken),
+            _accountingGateway.GetLetterHeadsAsync(cancellationToken).ContinueWith(task => letterHeads = task.Result.Select(letterHead => new LetterHeadIdentificationModel(letterHead.Name, letterHead.Number)).ToArray(), cancellationToken),
             GetStaticTextsAsync(request, new object(), cancellationToken).ContinueWith(task => staticTexts = task.Result, cancellationToken),
             _accountingRuleSetBuilder.BuildAsync(request.FormatProvider, cancellationToken).ContinueWith(task => validationRuleSet = task.Result, cancellationToken));
 
@@ -73,7 +73,7 @@ internal class AccountingPreCreationFeature : PageFeatureBase<AccountingPreCreat
 
     private bool VerifyPermission(ClaimsPrincipal user)
     {
-        return _permissionChecker.IsAuthenticated(user) && _permissionChecker.HasAccountingAccess(user) && _permissionChecker.IsAccountingCreator(user) && _permissionChecker.HasCommonDataAccess(user);
+        return _permissionChecker.IsAuthenticated(user) && _permissionChecker.HasAccountingAccess(user) && _permissionChecker.IsAccountingCreator(user);
     }
 
     #endregion

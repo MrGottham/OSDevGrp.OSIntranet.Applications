@@ -23,9 +23,16 @@ namespace OSDevGrp.OSIntranet.Domain.Interfaces.Contacts
 
         string MobilePhone { get; set; }
 
-        DateTime? Birthday { get; set; }
+        /// <summary>
+        /// Gets the date of birth. Date is the date of birth and Age is the current age, calculated on access.
+        /// </summary>
+        IBirthday Birthday { get; }
 
-        ushort? Age { get; }
+        /// <summary>
+        /// Gets the upcoming birthday. Date is the date of the next occurrence and Age is the age the contact turns on that occurrence.
+        /// Callers must not use this value as the date of birth.
+        /// </summary>
+        IBirthday UpcomingBirthday { get; }
 
         string MailAddress { get; set; }
 
@@ -43,7 +50,12 @@ namespace OSDevGrp.OSIntranet.Domain.Interfaces.Contacts
 
         bool IsMatch(string searchFor, SearchOptions searchOptions);
 
-        bool HasBirthdayWithinDays(int days);
+        /// <summary>
+        /// Sets the date of birth from the date part of the given value. Passing null clears it.
+        /// </summary>
+        void SetBirthday(DateTime? birthday);
+
+        IBirthday GetUpcomingBirthday(DateOnly today);
 
         string CalculateIdentifier();
     }

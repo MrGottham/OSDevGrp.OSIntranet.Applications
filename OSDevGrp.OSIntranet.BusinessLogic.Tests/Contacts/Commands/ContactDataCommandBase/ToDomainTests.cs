@@ -353,7 +353,7 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.Commands.ContactDataC
         {
             IContactDataCommand sut = CreateSut(hasBirthday: false);
 
-            DateTime? result = sut.ToDomain(_contactRepositoryMock.Object, _accountingRepositoryMock.Object).Birthday;
+            IBirthday result = sut.ToDomain(_contactRepositoryMock.Object, _accountingRepositoryMock.Object).Birthday;
 
             Assert.That(result, Is.Null);
         }
@@ -365,9 +365,9 @@ namespace OSDevGrp.OSIntranet.BusinessLogic.Tests.Contacts.Commands.ContactDataC
             DateTime birthday = _fixture.Create<DateTime>();
             IContactDataCommand sut = CreateSut(birthday: birthday);
 
-            DateTime? result = sut.ToDomain(_contactRepositoryMock.Object, _accountingRepositoryMock.Object).Birthday;
+            IBirthday result = sut.ToDomain(_contactRepositoryMock.Object, _accountingRepositoryMock.Object).Birthday;
 
-            Assert.That(result, Is.EqualTo(birthday.Date));
+            Assert.That(result.Date, Is.EqualTo(DateOnly.FromDateTime(birthday)));
         }
 
         [Test]

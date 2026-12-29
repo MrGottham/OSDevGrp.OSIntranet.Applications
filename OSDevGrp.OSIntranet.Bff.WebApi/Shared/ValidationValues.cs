@@ -32,6 +32,8 @@ internal static class ValidationValues
     internal const int NameIdentifierMinLength = 1;
     internal const int NameMinLength = 1;
     internal const int MailAddressMinLength = 1;
+    internal const int CountryCodeMinLength = 1;
+    internal const string CountryCodeRegexPattern = "[A-Z]{1,4}";
 
     internal const int AccountNameMinLength = 1;
     internal const int AccountNameMaxLength = 256;
@@ -115,4 +117,25 @@ internal static class ValidationValues
     internal const string NotificationTypeRegexPattern = @"^(Information|Warning|Error)$";
     internal const int NotificationHeaderMinLength = 1;
     internal const int NotificationContentMinLength = 1;
+
+    internal const int ContactExternalIdentifierMinLength = 1;
+    internal const int ContactExternalIdentifierMaxLength = 256;
+    internal const int DisplayNameMinLength = 1;
+    internal const int DisplayNameMaxLength = 256;
+    internal const int GivenNameMinLength = 0;
+    internal const int GivenNameMaxLength = 256;
+    internal const int MiddleNameMinLength = 0;
+    internal const int MiddleNameMaxLength = 256;
+    internal const int SurnameMinLength = 0;
+    internal const int SurnameMaxLength = 256;
+    internal const int FullNameMinLength = 0;
+    internal const int FullNameMaxLength = 256;
+    internal const int PhoneNumberMinLength = 0;
+    internal const int PhoneNumberMaxLength = 32;
+    internal const string PhoneNumberRegexPattern = @"^[\+]?[0-9\s]+$";
+    internal const int ContactMailAddressMinLength = 0;
+    internal const int ContactMailAddressMaxLength = 256;
+    internal const string ContactMailAddressRegexPattern = @"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$";
+    internal const int ContactFilterMinLength = 0;
+    internal const int ContactFilterMaxLength = 256;
 }

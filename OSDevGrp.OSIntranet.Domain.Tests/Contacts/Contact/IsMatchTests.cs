@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using AutoFixture;
 using Moq;
 using NUnit.Framework;
@@ -80,435 +80,144 @@ namespace OSDevGrp.OSIntranet.Domain.Tests.Contacts.Contact
             nameMock.Verify(m => m.DisplayName, Times.Once);
         }
 
-        [Test]
+        [TestCase("Anders Jensen", "and", true)]
+        [TestCase("Anders Jensen", "anders jensen", true)]
+        [TestCase("Anders Jensen", "Andrs", true)]
+        [TestCase("Anders Jensen", "Andxers", true)]
+        [TestCase("Anders Jensen", "Andres", true)]
+        [TestCase("Anders Jensen", "Andrss", false)]
+        [TestCase("Anders Jensen", "Andres Jensen", false)]
+        [TestCase("Jo Hansen", "Bo", false)]
+        [TestCase("Søren Jensen", "Soren", true)]
+        [TestCase("Søren Jensen", "Soeren", false)]
+        [TestCase("Anders [Admin]", "[", true)]
+        [TestCase("Anders Jensen", ".*", false)]
+        [TestCase("Anders Jensen", "^Anders", false)]
+        [TestCase("Anders Jensen", "[", false)]
+        [TestCase("\U0001E900ABC", "\U00010400ABC", true)]
+        [TestCase("\U00010400ABC", "A\U00010400BC", true)]
         [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesNameAndSearchOptionsDoesNotContainName_ReturnFalse()
+        public void IsMatch_WhenSearchOptionsContainsName_ReturnsExpectedResult(string displayName, string searchFor, bool expected)
         {
-            string displayName = _fixture.Create<string>();
             IName name = _fixture.BuildNameMock(displayName).Object;
             IContact sut = CreateSut(name);
 
-            string searchFor = displayName;
-            bool result = sut.IsMatch(searchFor, SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
+            bool result = sut.IsMatch(searchFor, SearchOptions.Name);
+
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        [Category("UnitTest")]
+        public void IsMatch_WhenSearchOptionsDoesNotContainName_ReturnFalse()
+        {
+            IName name = _fixture.BuildNameMock("Anders Jensen").Object;
+            IContact sut = CreateSut(name, mailAddress: "ann@example.com");
+
+            bool result = sut.IsMatch("Anders", SearchOptions.MailAddress);
 
             Assert.That(result, Is.False);
         }
 
         [Test]
         [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfNameAndSearchOptionsDoesNotContainName_ReturnFalse()
+        public void IsMatch_WhenDisplayNameIsWhiteSpaceAndSearchOptionsContainsName_ReturnFalse()
         {
-            string displayName = _fixture.Create<string>();
-            IName name = _fixture.BuildNameMock(displayName).Object;
+            IName name = _fixture.BuildNameMock(" ").Object;
             IContact sut = CreateSut(name);
 
-            string searchFor = displayName.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
+            bool result = sut.IsMatch("Anders", SearchOptions.Name);
 
             Assert.That(result, Is.False);
         }
 
-        [Test]
+        [TestCase("ann+sales@example.com", "ann+sales@", true)]
+        [TestCase("Ann+Sales@example.com", "ann+sales@", true)]
+        [TestCase("ann.sales@example.com", "ann+sales@", false)]
         [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesNameAndSearchOptionsContainsName_ReturnTrue()
+        public void IsMatch_WhenSearchOptionsContainsMailAddress_ReturnsExpectedResult(string mailAddress, string searchFor, bool expected)
         {
-            string displayName = _fixture.Create<string>();
-            IName name = _fixture.BuildNameMock(displayName).Object;
-            IContact sut = CreateSut(name);
-
-            string searchFor = displayName;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfNameAndSearchOptionsContainsName_ReturnTrue()
-        {
-            string displayName = _fixture.Create<string>();
-            IName name = _fixture.BuildNameMock(displayName).Object;
-            IContact sut = CreateSut(name);
-
-            string searchFor = displayName.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesNameAndSearchOptionsContainsName_ReturnFalse()
-        {
-            string displayName = _fixture.Create<string>().ToLower();
-            IName name = _fixture.BuildNameMock(displayName).Object;
-            IContact sut = CreateSut(name);
-
-            string searchFor = displayName.ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.False);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesPartOfNameAndSearchOptionsContainsName_ReturnFalse()
-        {
-            string displayName = _fixture.Create<string>().ToLower();
-            IName name = _fixture.BuildNameMock(displayName).Object;
-            IContact sut = CreateSut(name);
-
-            string searchFor = displayName.Substring(1).ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.False);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesMailAddressAndSearchOptionsDoesNotContainMailAddress_ReturnFalse()
-        {
-            string mailAddress = _fixture.Create<string>();
             IContact sut = CreateSut(mailAddress: mailAddress);
 
-            string searchFor = mailAddress;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
+            bool result = sut.IsMatch(searchFor, SearchOptions.MailAddress);
+
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        [Category("UnitTest")]
+        public void IsMatch_WhenMailAddressIsNullAndSearchOptionsContainsMailAddress_ReturnFalse()
+        {
+            IContact sut = CreateSut();
+
+            bool result = sut.IsMatch("ann@example.com", SearchOptions.MailAddress);
 
             Assert.That(result, Is.False);
         }
 
         [Test]
         [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfMailAddressAndSearchOptionsDoesNotContainMailAddress_ReturnFalse()
+        public void IsMatch_WhenSearchForIsPrimaryPhoneAndSearchOptionsContainsPrimaryPhoneOnly_ReturnTrue()
         {
-            string mailAddress = _fixture.Create<string>();
-            IContact sut = CreateSut(mailAddress: mailAddress);
+            IContact sut = CreateSut(primaryPhone: "+45 (12) 34 56 78", secondaryPhone: "+45 (98) 76 54 32");
 
-            string searchFor = mailAddress.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
+            bool result = sut.IsMatch("12345678", SearchOptions.PrimaryPhone);
+
+            Assert.That(result, Is.True);
+        }
+
+        [Test]
+        [Category("UnitTest")]
+        public void IsMatch_WhenSearchForIsSecondaryPhoneAndSearchOptionsContainsPrimaryPhoneOnly_ReturnFalse()
+        {
+            IContact sut = CreateSut(primaryPhone: "+45 (12) 34 56 78", secondaryPhone: "+45 (98) 76 54 32");
+
+            bool result = sut.IsMatch("98765432", SearchOptions.PrimaryPhone);
 
             Assert.That(result, Is.False);
         }
 
         [Test]
         [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesMailAddressAndSearchOptionsContainsMailAddress_ReturnTrue()
+        public void IsMatch_WhenSearchForIsSecondaryPhoneAndSearchOptionsContainsSecondaryPhone_ReturnTrue()
         {
-            string mailAddress = _fixture.Create<string>();
-            IContact sut = CreateSut(mailAddress: mailAddress);
+            IContact sut = CreateSut(primaryPhone: "+45 (12) 34 56 78", secondaryPhone: "+45 (98) 76 54 32");
 
-            string searchFor = mailAddress;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
+            bool result = sut.IsMatch("98765432", SearchOptions.SecondaryPhone);
 
             Assert.That(result, Is.True);
         }
 
         [Test]
         [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfMailAddressAndSearchOptionsContainsMailAddress_ReturnTrue()
+        public void IsMatch_WhenSearchForIsSecondaryPhoneAndSearchOptionsContainsHomePhoneOnly_ReturnTrue()
         {
-            string mailAddress = _fixture.Create<string>();
-            IContact sut = CreateSut(mailAddress: mailAddress);
+            // HomePhone is an alias for SecondaryPhone, so the home phone flag searches the same number.
+            IContact sut = CreateSut(primaryPhone: "+45 (12) 34 56 78", secondaryPhone: "+45 (98) 76 54 32");
 
-            string searchFor = mailAddress.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
+            bool result = sut.IsMatch("98765432", SearchOptions.HomePhone);
 
             Assert.That(result, Is.True);
         }
 
         [Test]
         [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesMailAddressAndSearchOptionsContainsMailAddress_ReturnTrue()
+        public void IsMatch_WhenSecondaryPhoneIsNullAndSearchOptionsContainsSecondaryPhone_ReturnFalse()
         {
-            string mailAddress = _fixture.Create<string>().ToLower();
-            IContact sut = CreateSut(mailAddress: mailAddress);
+            IContact sut = CreateSut(primaryPhone: "+45 (12) 34 56 78");
 
-            string searchFor = mailAddress.ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesPartOfMailAddressAndSearchOptionsContainsMailAddress_ReturnTrue()
-        {
-            string mailAddress = _fixture.Create<string>().ToLower();
-            IContact sut = CreateSut(mailAddress: mailAddress);
-
-            string searchFor = mailAddress.Substring(1).ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPrimaryPhoneAndSearchOptionsDoesNotContainPrimaryPhoneOrMobilePhone_ReturnFalse()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.SecondaryPhone | SearchOptions.HomePhone);
+            bool result = sut.IsMatch("98765432", SearchOptions.SecondaryPhone);
 
             Assert.That(result, Is.False);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfPrimaryPhoneAndSearchOptionsDoesNotContainPrimaryPhoneOrMobilePhone_ReturnFalse()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.SecondaryPhone | SearchOptions.HomePhone);
-
-            Assert.That(result, Is.False);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPrimaryPhoneAndSearchOptionsContainsPrimaryPhoneButNotMobilePhone_ReturnTrue()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfPrimaryPhoneAndSearchOptionsContainsPrimaryPhoneButNotMobilePhone_ReturnTrue()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesPrimaryPhoneAndSearchOptionsContainsPrimaryPhoneButNotMobilePhone_ReturnTrue()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone.ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesPartOfPrimaryPhoneAndSearchOptionsContainsPrimaryPhoneButNotMobilePhone_ReturnTrue()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone.Substring(1).ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.HomePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesMobilePhoneAndSearchOptionsContainsMobilePhoneButNotPrimaryPhone_ReturnTrue()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfMobilePhoneAndSearchOptionsContainsMobilePhoneButNotPrimaryPhone_ReturnTrue()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesMobilePhoneAndSearchOptionsContainsMobilePhoneButNotPrimaryPhone_ReturnTrue()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone.ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesPartOfMobilePhoneAndSearchOptionsContainsMobilePhoneButNotPrimaryPhone_ReturnTrue()
-        {
-            string primaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(primaryPhone: primaryPhone);
-
-            string searchFor = primaryPhone.Substring(1).ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.SecondaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesSecondaryPhoneAndSearchOptionsDoesNotContainSecondaryPhoneOrHomePhone_ReturnFalse()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.False);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfSecondaryPhoneAndSearchOptionsDoesNotContainSecondaryPhoneOrHomePhone_ReturnFalse()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.False);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesSecondaryPhoneAndSearchOptionsContainsSecondaryPhoneButNotHomePhone_ReturnTrue()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfSecondaryPhoneAndSearchOptionsContainsSecondaryPhoneButNotHomePhone_ReturnTrue()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesSecondaryPhoneAndSearchOptionsContainsSecondaryPhoneButNotHomePhone_ReturnTrue()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone.ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesPartOfSecondaryPhoneAndSearchOptionsContainsSecondaryPhoneButNotHomePhone_ReturnTrue()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone.Substring(1).ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.SecondaryPhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesHomePhoneAndSearchOptionsContainsHomePhoneButNotSecondaryPhone_ReturnTrue()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone;
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseSensitiveSearchForMatchesPartOfHomePhoneAndSearchOptionsContainsHomePhoneButNotSecondaryPhone_ReturnTrue()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone.Substring(1);
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesHomePhoneAndSearchOptionsContainsHomePhoneButNotSecondaryPhone_ReturnTrue()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone.ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        [Category("UnitTest")]
-        public void IsMatch_WhenCaseInsensitiveSearchForMatchesPartOfHomePhoneAndSearchOptionsContainsHomePhoneButNotSecondaryPhone_ReturnTrue()
-        {
-            string secondaryPhone = _fixture.Create<string>();
-            IContact sut = CreateSut(secondaryPhone: secondaryPhone);
-
-            string searchFor = secondaryPhone.Substring(1).ToUpper();
-            bool result = sut.IsMatch(searchFor, SearchOptions.Name | SearchOptions.MailAddress | SearchOptions.PrimaryPhone | SearchOptions.HomePhone | SearchOptions.MobilePhone);
-
-            Assert.That(result, Is.True);
         }
 
         private IContact CreateSut(IName name = null, string mailAddress = null, string primaryPhone = null, string secondaryPhone = null)
         {
             return new Domain.Contacts.Contact(name ?? _fixture.BuildPersonNameMock().Object)
             {
-                MailAddress = mailAddress ?? _fixture.Create<string>(),
-                PrimaryPhone = primaryPhone ?? _fixture.Create<string>(),
-                SecondaryPhone = secondaryPhone ?? _fixture.Create<string>()
+                MailAddress = mailAddress,
+                PrimaryPhone = primaryPhone,
+                SecondaryPhone = secondaryPhone
             };
         }
     }

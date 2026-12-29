@@ -34,7 +34,7 @@ internal class IndexFeature : PageFeatureBase<IndexRequest, IndexResponse, Claim
         ClaimsPrincipal user = request.SecurityContext.User;
 
         IUserInfoModel? userInfo = null;
-        Task getUserInfoTask = _userInfoProvider.GetUserInfoAsync(user, cancellationToken).ContinueWith(task => userInfo = task.Result, cancellationToken);
+        Task getUserInfoTask = _userInfoProvider.GetUserInfoAsync(request.SecurityContext, cancellationToken).ContinueWith(task => userInfo = task.Result, cancellationToken);
 
         IReadOnlyDictionary<StaticTextKey, string> staticTexts = new Dictionary<StaticTextKey, string>();
         Task getStaticTextsTask = GetStaticTextsAsync(request, user, cancellationToken).ContinueWith(task => staticTexts = task.Result, cancellationToken);
@@ -78,6 +78,8 @@ internal class IndexFeature : PageFeatureBase<IndexRequest, IndexResponse, Claim
         staticTextSpecifications.Add(StaticTextKey.FinancialManagement, StaticTextKey.FinancialManagement.DefaultArguments());
         staticTextSpecifications.Add(StaticTextKey.Accountings, StaticTextKey.Accountings.DefaultArguments());
         staticTextSpecifications.Add(StaticTextKey.CreateNewAccounting, StaticTextKey.CreateNewAccounting.DefaultArguments());
+        staticTextSpecifications.Add(StaticTextKey.Contacts, StaticTextKey.Contacts.DefaultArguments());
+        staticTextSpecifications.Add(StaticTextKey.CreateNewContact, StaticTextKey.CreateNewContact.DefaultArguments());
 
         return staticTextSpecifications.AsReadOnly();
     }

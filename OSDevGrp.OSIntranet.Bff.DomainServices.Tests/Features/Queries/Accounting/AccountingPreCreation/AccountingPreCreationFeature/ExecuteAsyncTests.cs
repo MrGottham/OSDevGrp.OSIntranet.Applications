@@ -25,7 +25,7 @@ public class ExecuteAsyncTests : AccountingPreCreationFeatureTestBase
     #region Private variables
 
     private Mock<IPermissionChecker>? _permissionCheckerMock;
-    private Mock<ICommonGateway>? _commonGatewayMock;
+    private Mock<IAccountingGateway>? _accountingGatewayMock;
     private Mock<IStaticTextProvider>? _staticTextProviderMock;
     private Mock<IAccountingRuleSetBuilder>? _accountingRuleSetBuilderMock;
     private Fixture? _fixture;
@@ -37,7 +37,7 @@ public class ExecuteAsyncTests : AccountingPreCreationFeatureTestBase
     public void SetUp()
     {
         _permissionCheckerMock = new Mock<IPermissionChecker>();
-        _commonGatewayMock = new Mock<ICommonGateway>();
+        _accountingGatewayMock = new Mock<IAccountingGateway>();
         _staticTextProviderMock = new Mock<IStaticTextProvider>();
         _accountingRuleSetBuilderMock = new Mock<IAccountingRuleSetBuilder>();
         _fixture = new Fixture();
@@ -46,7 +46,7 @@ public class ExecuteAsyncTests : AccountingPreCreationFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenCalled_AssertGetLetterHeadsAsyncWasCalledOnCommonGatewayWithGivenCancellationToken()
+    public async Task ExecuteAsync_WhenCalled_AssertGetLetterHeadsAsyncWasCalledOnAccountingGatewayWithGivenCancellationToken()
     {
         IQueryFeature<AccountingPreCreationRequest, AccountingPreCreationResponse> sut = CreateSut();
 
@@ -54,7 +54,7 @@ public class ExecuteAsyncTests : AccountingPreCreationFeatureTestBase
         CancellationToken cancellationToken = cancellationTokenSource.Token;
         await sut.ExecuteAsync(CreateAccountingPreCreationRequestRequest(_fixture!), cancellationToken);
 
-        _commonGatewayMock!.Verify(m => m.GetLetterHeadsAsync(It.Is<CancellationToken>(value => value == cancellationToken)), Times.Once);
+        _accountingGatewayMock!.Verify(m => m.GetLetterHeadsAsync(It.Is<CancellationToken>(value => value == cancellationToken)), Times.Once);
     }
 
     [Test]
@@ -91,7 +91,7 @@ public class ExecuteAsyncTests : AccountingPreCreationFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenCalled_ReturnsAccountingPreCreationResponseWhereLetterHeadsContainsLetterHeadsResovledByCommonGateway()
+    public async Task ExecuteAsync_WhenCalled_ReturnsAccountingPreCreationResponseWhereLetterHeadsContainsLetterHeadsResovledByAccountingGateway()
     {
         LetterHeadModel[] letterHeadModels = _fixture!.CreateLetterHeadModels(_random!);
         IQueryFeature<AccountingPreCreationRequest, AccountingPreCreationResponse> sut = CreateSut(letterHeadModels: letterHeadModels);
@@ -146,9 +146,9 @@ public class ExecuteAsyncTests : AccountingPreCreationFeatureTestBase
         _staticTextProviderMock!.Setup(_fixture!);
         _accountingRuleSetBuilderMock!.Setup(_fixture!, validationRuleSet: validationRuleSet);
 
-        _commonGatewayMock!.Setup(m => m.GetLetterHeadsAsync(It.IsAny<CancellationToken>()))
+        _accountingGatewayMock!.Setup(m => m.GetLetterHeadsAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.FromResult(letterHeadModels ?? _fixture!.CreateLetterHeadModels(_random!)));
 
-        return new DomainServices.Features.Queries.Accounting.AccountingPreCreation.AccountingPreCreationFeature(_permissionCheckerMock!.Object, _commonGatewayMock!.Object, _staticTextProviderMock!.Object, _accountingRuleSetBuilderMock!.Object);
+        return new DomainServices.Features.Queries.Accounting.AccountingPreCreation.AccountingPreCreationFeature(_permissionCheckerMock!.Object, _accountingGatewayMock!.Object, _staticTextProviderMock!.Object, _accountingRuleSetBuilderMock!.Object);
     }
 }

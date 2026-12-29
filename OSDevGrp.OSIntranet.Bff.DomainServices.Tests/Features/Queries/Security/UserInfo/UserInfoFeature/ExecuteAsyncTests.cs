@@ -39,7 +39,7 @@ public class ExecuteAsyncTests : UserInfoFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    public async Task ExecuteAsync_WhenCalled_AssertUserWasCalledOnSecurityContextFromGivenUserInfoRequest()
+    public async Task ExecuteAsync_WhenCalled_AssertGetUserInfoAsyncWasCalledOnUserInfoProviderWithSecurityContextFromGivenUserInfoRequest()
     {
         IQueryFeature<UserInfoRequest, UserInfoResponse> sut = CreateSut();
 
@@ -47,7 +47,10 @@ public class ExecuteAsyncTests : UserInfoFeatureTestBase
         UserInfoRequest request = CreateUserInfoRequest(_fixture!, securityContextMock.Object);
         await sut.ExecuteAsync(request);
 
-        securityContextMock.Verify(m => m.User, Times.Once);
+        _userInfoProviderMock!.Verify(m => m.GetUserInfoAsync(
+                It.Is<ISecurityContext>(value => value == securityContextMock.Object),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Test]
@@ -62,7 +65,7 @@ public class ExecuteAsyncTests : UserInfoFeatureTestBase
         await sut.ExecuteAsync(request);
 
         _userInfoProviderMock!.Verify(m => m.GetUserInfoAsync(
-                It.Is<ClaimsPrincipal>(value => value == user),
+                It.Is<ISecurityContext>(value => value == securityContext),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -79,7 +82,7 @@ public class ExecuteAsyncTests : UserInfoFeatureTestBase
         await sut.ExecuteAsync(request, cancellationToken);
 
         _userInfoProviderMock!.Verify(m => m.GetUserInfoAsync(
-                It.IsAny<ClaimsPrincipal>(),
+                It.IsAny<ISecurityContext>(),
                 It.Is<CancellationToken>(value => value == cancellationToken)),
             Times.Once);
     }
@@ -109,6 +112,8 @@ public class ExecuteAsyncTests : UserInfoFeatureTestBase
     [TestCase(StaticTextKey.CommonData)]
     [TestCase(StaticTextKey.PrimaryAccounting)]
     [TestCase(StaticTextKey.Accountings)]
+    [TestCase(StaticTextKey.Contacts)]
+    [TestCase(StaticTextKey.DefaultCountryCode)]
     public async Task ExecuteAsync_WhenUserInfoWasReturnedFromUserInfoProvider_ReturnsUserInfoResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<UserInfoRequest, UserInfoResponse> sut = CreateSut();

@@ -92,6 +92,7 @@ public class SecurityController : ControllerBase
     [ProducesResponseType(typeof(UserInfoResponseDto), (int)HttpStatusCode.OK, MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Unauthorized, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Forbidden, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.InternalServerError, MediaTypeNames.Application.ProblemJson)]
     public async Task<IActionResult> UserInfoAsync([FromServices] IQueryFeature<UserInfoRequest, UserInfoResponse> queryFeature, CancellationToken cancellationToken)
     {

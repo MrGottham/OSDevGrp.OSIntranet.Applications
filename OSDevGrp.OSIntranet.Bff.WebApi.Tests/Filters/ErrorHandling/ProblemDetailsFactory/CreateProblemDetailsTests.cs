@@ -65,6 +65,42 @@ public class CreateProblemDetailsTests : CreateProblemDetailsTestBase
 
     [Test]
     [Category("UnitTest")]
+    public void CreateProblemDetails_WhenCalledWithServiceGatewayNotFoundException_ReturnsExpectedProblemDeails()
+    {
+        IProblemDetailsFactory sut = CreateSut();
+
+        Uri requestUrl = CreateRequestUrl(_fixture!);
+        HttpRequest httpRequest = CreateHttpRequest(_fixture!, requestUrl: requestUrl);
+        ServiceGatewayNotFoundException exception = new ServiceGatewayNotFoundException(_fixture.Create<string>());
+        ProblemDetails problemDetails = sut.CreateProblemDetails(httpRequest, exception);
+
+        VerifyProblemDetails(problemDetails, 
+            HttpStatusCode.NotFound,
+            GetExpectedTitel(HttpStatusCode.NotFound), 
+            GetExpectedDetail(HttpStatusCode.NotFound), 
+            requestUrl);
+    }
+
+    [Test]
+    [Category("UnitTest")]
+    public void CreateProblemDetails_WhenCalledWithServiceGatewayForbiddenException_ReturnsExpectedProblemDeails()
+    {
+        IProblemDetailsFactory sut = CreateSut();
+
+        Uri requestUrl = CreateRequestUrl(_fixture!);
+        HttpRequest httpRequest = CreateHttpRequest(_fixture!, requestUrl: requestUrl);
+        ServiceGatewayForbiddenException exception = new ServiceGatewayForbiddenException(_fixture.Create<string>());
+        ProblemDetails problemDetails = sut.CreateProblemDetails(httpRequest, exception);
+
+        VerifyProblemDetails(problemDetails, 
+            HttpStatusCode.Forbidden,
+            GetExpectedTitel(HttpStatusCode.Forbidden), 
+            GetExpectedDetail(HttpStatusCode.Forbidden), 
+            requestUrl);
+    }
+
+    [Test]
+    [Category("UnitTest")]
     public void CreateProblemDetails_WhenCalledWithServiceGatewayServerErrorException_ReturnsExpectedProblemDeails()
     {
         IProblemDetailsFactory sut = CreateSut();

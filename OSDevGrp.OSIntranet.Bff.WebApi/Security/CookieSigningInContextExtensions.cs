@@ -18,7 +18,8 @@ internal static class CookieSigningInContextExtensions
         DomainServices.Security.ClaimTypes.AccountingCreatorClaimType,
         DomainServices.Security.ClaimTypes.AccountingModifierClaimType,
         DomainServices.Security.ClaimTypes.AccountingViewerClaimType,
-        DomainServices.Security.ClaimTypes.CommonDataClaimType
+        DomainServices.Security.ClaimTypes.CommonDataClaimType,
+        DomainServices.Security.ClaimTypes.ContactsClaimType
     };
 
     #endregion

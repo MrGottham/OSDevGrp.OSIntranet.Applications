@@ -1,3 +1,4 @@
+using System;
 using AutoMapper;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -38,6 +39,9 @@ internal class ContactModelConverter : ConverterBase
         mapperConfiguration.CreateMap<IAddress, AddressModel>();
 
         mapperConfiguration.CreateMap<ICompany, CompanyModel>();
+
+        mapperConfiguration.CreateMap<IBirthday, BirthdayModel>()
+            .ForMember(dest => dest.Birthday, opt => opt.MapFrom(src => src.Date));
 
         mapperConfiguration.CreateMap<IContact, ContactModel>()
             .ForMember(dest => dest.PaymentTerm, opt => opt.MapFrom(src => _sharedModelConverter.Convert<IPaymentTerm, PaymentTermModel>(src.PaymentTerm)));

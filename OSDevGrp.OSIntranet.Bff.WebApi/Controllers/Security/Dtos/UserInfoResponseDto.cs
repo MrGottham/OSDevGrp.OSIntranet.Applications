@@ -26,6 +26,9 @@ public class UserInfoResponseDto : UserInfoDto
             IsAccountingViewer = userInfoResponse.UserInfo.IsAccountingViewer,
             ViewableAccountings = userInfoResponse.UserInfo.ViewableAccountings.Select(AccountingInfoDto.Map).ToArray(),
             HasCommonDataAccess = userInfoResponse.UserInfo.HasCommonDataAccess,
+            HasContactsAccess = userInfoResponse.UserInfo.HasContactsAccess,
+            HasExternalContactsAccess = userInfoResponse.UserInfo.HasExternalContactsAccess,
+            DefaultCountryCode = userInfoResponse.UserInfo.DefaultCountryCode,
             StaticTexts = userInfoResponse.StaticTexts.Select(StaticTextDto.Map).ToArray()
         };
     }
