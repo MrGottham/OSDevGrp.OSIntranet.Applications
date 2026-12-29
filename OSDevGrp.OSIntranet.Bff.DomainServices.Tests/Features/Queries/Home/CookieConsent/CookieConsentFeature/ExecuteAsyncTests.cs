@@ -98,7 +98,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [TestCase(StaticTextKey.WebsiteUsingCookies)]
     [TestCase(StaticTextKey.CookieConsentInformation)]
     [TestCase(StaticTextKey.AllowNecessaryCookies)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsAuthenticated_ReturnsCookieConsentResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsAuthenticated_ReturnsCookieConsentResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<CookieConsentRequest, CookieConsentResponse> sut = CreateSut();
 
@@ -114,7 +114,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [TestCase(StaticTextKey.WebsiteUsingCookies)]
     [TestCase(StaticTextKey.CookieConsentInformation)]
     [TestCase(StaticTextKey.AllowNecessaryCookies)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsNotAuthenticated_ReturnsCookieConsentResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsNotAuthenticated_ReturnsCookieConsentResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<CookieConsentRequest, CookieConsentResponse> sut = CreateSut();
 

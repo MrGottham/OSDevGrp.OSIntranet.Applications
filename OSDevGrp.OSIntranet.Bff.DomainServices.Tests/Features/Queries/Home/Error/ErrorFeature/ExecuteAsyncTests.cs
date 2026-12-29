@@ -48,7 +48,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(StaticTextKey.SomethingWentWrong)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsAuthenticated_ReturnsErrorResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsAuthenticated_ReturnsErrorResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<ErrorRequest, ErrorResponse> sut = CreateSut();
 
@@ -62,7 +62,7 @@ public class ExecuteAsyncTests : HomePageFeatureTestBase
     [Test]
     [Category("UnitTest")]
     [TestCase(StaticTextKey.SomethingWentWrong)]
-    public async Task ExecuteAsync_WhenUserFromSecurityConextIsNotAuthenticated_ReturnsErrorResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    public async Task ExecuteAsync_WhenUserFromSecurityContextIsNotAuthenticated_ReturnsErrorResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
     {
         IQueryFeature<ErrorRequest, ErrorResponse> sut = CreateSut();
 
