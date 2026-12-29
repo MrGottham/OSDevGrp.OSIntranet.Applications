@@ -454,7 +454,7 @@ public class ContactRouteTests
         IOpenApiDocumentProvider documentProvider = factory.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>(ProgramHelper.GetOpenApiDocumentName());
         OpenApiDocument document = await documentProvider.GetOpenApiDocumentAsync();
 
-        return document.Paths[route].Operations[HttpMethod.Get].Parameters?.SingleOrDefault(parameter => parameter.Name == "filter");
+        return document.Paths[route]?.Operations?[HttpMethod.Get]?.Parameters?.SingleOrDefault(parameter => parameter.Name == "filter");
     }
 
     private static WebApiHostFactory CreateFactory()
