@@ -167,6 +167,8 @@ public class GetStaticTextAsyncTests
     [TestCase(StaticTextKey.UpcomingBirthdays, "Fødselsdage", 0)]
     [TestCase(StaticTextKey.Age, "Alder", 0)]
     [TestCase(StaticTextKey.AgeAndYears, "{0} år", 1)]
+    [TestCase(StaticTextKey.CreateNewContact, "Tilføj kontakt", 0)]
+    [TestCase(StaticTextKey.Filter, "Filter", 0)]
     public async Task GetStaticTextAsync_WhenCalledWithSpecificStaticTextKey_ReturnsExpectedStaticText(StaticTextKey staticTextKey, string expectedStaticText, int numberOfArguments)
     {
         IStaticTextProvider sut = CreateSut();

@@ -144,5 +144,7 @@ public enum StaticTextKey
     UpcomingBirthday,
     UpcomingBirthdays,
     Age,
-    AgeAndYears
+    AgeAndYears,
+    CreateNewContact,
+    Filter
 }

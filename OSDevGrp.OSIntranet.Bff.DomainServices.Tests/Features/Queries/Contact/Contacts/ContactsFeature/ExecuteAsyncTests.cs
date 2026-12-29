@@ -77,20 +77,35 @@ public class ExecuteAsyncTests : ContactFeatureTestBase
 
     [Test]
     [Category("UnitTest")]
-    [TestCase(StaticTextKey.Contacts)]
-    [TestCase(StaticTextKey.DisplayName)]
-    [TestCase(StaticTextKey.GivenName)]
-    [TestCase(StaticTextKey.MiddleName)]
-    [TestCase(StaticTextKey.Surname)]
-    [TestCase(StaticTextKey.FullName)]
-    [TestCase(StaticTextKey.PrimaryPhone)]
-    [TestCase(StaticTextKey.SecondaryPhone)]
-    [TestCase(StaticTextKey.HomePhone)]
-    [TestCase(StaticTextKey.MobilePhone)]
-    [TestCase(StaticTextKey.MailAddress)]
-    public async Task ExecuteAsync_WhenCalled_ReturnsContactsResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey)
+    [TestCase(StaticTextKey.Contacts, 0)]
+    [TestCase(StaticTextKey.DisplayName, 0)]
+    [TestCase(StaticTextKey.GivenName, 0)]
+    [TestCase(StaticTextKey.MiddleName, 0)]
+    [TestCase(StaticTextKey.Surname, 0)]
+    [TestCase(StaticTextKey.FullName, 0)]
+    [TestCase(StaticTextKey.PrimaryPhone, 0)]
+    [TestCase(StaticTextKey.SecondaryPhone, 0)]
+    [TestCase(StaticTextKey.HomePhone, 0)]
+    [TestCase(StaticTextKey.MobilePhone, 0)]
+    [TestCase(StaticTextKey.MailAddress, 0)]
+    [TestCase(StaticTextKey.CreateNewContact, 0)]
+    [TestCase(StaticTextKey.Filter, 0)]
+    [TestCase(StaticTextKey.Contacts, 3)]
+    [TestCase(StaticTextKey.DisplayName, 3)]
+    [TestCase(StaticTextKey.GivenName, 3)]
+    [TestCase(StaticTextKey.MiddleName, 3)]
+    [TestCase(StaticTextKey.Surname, 3)]
+    [TestCase(StaticTextKey.FullName, 3)]
+    [TestCase(StaticTextKey.PrimaryPhone, 3)]
+    [TestCase(StaticTextKey.SecondaryPhone, 3)]
+    [TestCase(StaticTextKey.HomePhone, 3)]
+    [TestCase(StaticTextKey.MobilePhone, 3)]
+    [TestCase(StaticTextKey.MailAddress, 3)]
+    [TestCase(StaticTextKey.CreateNewContact, 3)]
+    [TestCase(StaticTextKey.Filter, 3)]
+    public async Task ExecuteAsync_WhenCalledWithNumberOfContacts_ReturnsContactsResponseWhereStaticTextsContainsExpectedStaticTextKey(StaticTextKey staticTextKey, int numberOfContacts)
     {
-        IQueryFeature<ContactsRequest, ContactsResponse> sut = CreateSut(_fixture!.CreateMany<ContactModel>(3).ToArray());
+        IQueryFeature<ContactsRequest, ContactsResponse> sut = CreateSut(_fixture!.CreateMany<ContactModel>(numberOfContacts).ToArray());
 
         ContactsResponse result = await sut.ExecuteAsync(CreateContactsRequest(_fixture!));
 

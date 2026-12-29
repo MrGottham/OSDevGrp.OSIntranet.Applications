@@ -79,6 +79,7 @@ internal class IndexFeature : PageFeatureBase<IndexRequest, IndexResponse, Claim
         staticTextSpecifications.Add(StaticTextKey.Accountings, StaticTextKey.Accountings.DefaultArguments());
         staticTextSpecifications.Add(StaticTextKey.CreateNewAccounting, StaticTextKey.CreateNewAccounting.DefaultArguments());
         staticTextSpecifications.Add(StaticTextKey.Contacts, StaticTextKey.Contacts.DefaultArguments());
+        staticTextSpecifications.Add(StaticTextKey.CreateNewContact, StaticTextKey.CreateNewContact.DefaultArguments());
 
         return staticTextSpecifications.AsReadOnly();
     }

@@ -1,5 +1,6 @@
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Logic.StaticText;
 using OSDevGrp.OSIntranet.Bff.DomainServices.Interfaces.Security;
+using OSDevGrp.OSIntranet.Bff.DomainServices.Logic.StaticText;
 using OSDevGrp.OSIntranet.Bff.ServiceGateways.Interfaces;
 using OSDevGrp.OSIntranet.WebApi.ClientApi;
 
@@ -32,6 +33,15 @@ internal class ContactsFeature : ExternalContactProviderFeatureBase<ContactsRequ
         IReadOnlyDictionary<StaticTextKey, string> staticTexts = await GetStaticTextsAsync(request, contacts, cancellationToken);
 
         return new ContactsResponse(contacts, staticTexts);
+    }
+
+    protected override IReadOnlyDictionary<StaticTextKey, IEnumerable<object>> GetStaticTextSpecifications(ContactsRequest request, IReadOnlyCollection<ContactModel> argument)
+    {
+        IDictionary<StaticTextKey, IEnumerable<object>> staticTextSpecifications = new Dictionary<StaticTextKey, IEnumerable<object>>(base.GetStaticTextSpecifications(request, argument));
+        staticTextSpecifications.Add(StaticTextKey.CreateNewContact, StaticTextKey.CreateNewContact.DefaultArguments());
+        staticTextSpecifications.Add(StaticTextKey.Filter, StaticTextKey.Filter.DefaultArguments());
+
+        return staticTextSpecifications.AsReadOnly();
     }
 
     #endregion

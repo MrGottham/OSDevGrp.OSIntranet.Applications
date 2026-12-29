@@ -133,6 +133,8 @@ internal class StaticTextProvider : IStaticTextProvider
         staticTexts.Add(StaticTextKey.UnknownIdentifier, "Den angivne identifier er ukendt.");
         staticTexts.Add(StaticTextKey.CommonData, "Fælles data");
         staticTexts.Add(StaticTextKey.Contacts, "Kontakter");
+        staticTexts.Add(StaticTextKey.CreateNewContact, "Tilføj kontakt");
+        staticTexts.Add(StaticTextKey.Filter, "Filter");
         staticTexts.Add(StaticTextKey.DefaultCountryCode, "Primær landekode");
         staticTexts.Add(StaticTextKey.LetterHead, "Brevhoved");
         staticTexts.Add(StaticTextKey.LetterHeadNumber, "Nummer på brevhoved");
