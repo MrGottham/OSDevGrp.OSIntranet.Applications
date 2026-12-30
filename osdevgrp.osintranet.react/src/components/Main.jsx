@@ -40,7 +40,7 @@ function Main({ layoutContext, children }) {
                         <Route path='accountings/:accountingNumber/contactaccounts/:accountnumber/edit' element={authorizationHelper.isAccountingModifier(layoutContext.userInfo) ? <NotImplemented /> : <AccessDenied />} />
                         <Route path='contacts' element={authorizationHelper.hasExternalContactsAccess(layoutContext.userInfo) ? <Contacts /> : <AccessDenied />} />
                         <Route path='contacts/upcomingbirthdays' element={authorizationHelper.hasExternalContactsAccess(layoutContext.userInfo) ? <UpcomingBirthdays /> : <AccessDenied />} />
-                        <Route path='contacts/:externalIdentifier' element={authorizationHelper.hasExternalContactsAccess(layoutContext.userInfo) ? <Contact /> : <AccessDenied />} />
+                        <Route path='contacts/details/:externalIdentifier' element={authorizationHelper.hasExternalContactsAccess(layoutContext.userInfo) ? <Contact /> : <AccessDenied />} />
                     </Route>
                 </Routes>
             </Container>

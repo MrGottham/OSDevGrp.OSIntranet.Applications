@@ -1,12 +1,14 @@
 import { createContext, createElement } from 'react';
 import HomeService from '../services/HomeService';
 import AccountingService from '../services/AccountingService';
+import ContactService from '../services/ContactService';
 import AuthenticateService from '../services/AuthenticateService';
 import SecurityService from '../services/SecurityService';
 
 const services = {
     homeService: new HomeService(),
     accountingService: new AccountingService(),
+    contactService: new ContactService(),
     authenticateService: new AuthenticateService(),
     securityService: new SecurityService()
 };
